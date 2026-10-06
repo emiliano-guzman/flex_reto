@@ -32,7 +32,9 @@ Preguntaremos a Flex qué objetivo esperan resolver con estos archivos, cómo se
 
 ## Reproducir los datos del EDA
 
-Colocar los dos originales en `Originales/` (carpeta local excluida de Git), instalar `Preprocesamiento/requirements.txt` y ejecutar todas las celdas de [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). El proceso genera `Datos/datos_preprocesados.xlsx` y reportes locales de trazabilidad, exclusiones, incidencias y comparación.
+Colocar los dos originales en `Originales/` (carpeta local excluida de Git), instalar `Preprocesamiento/requirements.txt` y ejecutar todas las celdas de [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). Todo el proceso se muestra directamente en el notebook, con explicaciones antes del código e interpretación de los resultados. No depende de scripts `.py` ni de configuraciones `.json`; las reglas y comprobaciones están en sus celdas. `equivalencias.csv` se conserva como tabla de consulta de nombres.
+
+El proceso genera `Datos/datos_preprocesados.xlsx` y reportes locales de trazabilidad, exclusiones, incidencias y comparación.
 
 Las tres tablas de eventos se reproducen sin diferencias en los valores comparados. Los resúmenes se recalculan para poder leerlos con Python. La referencia manual solo se utiliza para comparar; no alimenta la generación. Las reglas heredadas ambiguas permanecen señaladas: **reproducir el EDA no significa que la salida esté lista para entrenar directamente**. Ver [instrucciones y reglas](Preprocesamiento/README.md).
 
