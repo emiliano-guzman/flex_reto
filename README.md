@@ -4,7 +4,7 @@ El reto busca anticipar fallas en máquinas para apoyar la planeación del mante
 
 ## Preparación para el EDA
 
-Integramos manualmente los archivos `Resumen Downtime Current.xlsx` y `Clasificacion de Tickets 2021.xlsm` en `Datos/Datos_Limpios.xlsx` para realizar el EDA de `EDA/EDA_Flex.ipynb`.
+Los datos del reto ya fueron entregados en los archivos `Resumen Downtime Current.xlsx` y `Clasificacion de Tickets 2021.xlsm`. Ambos se integraron manualmente en `Datos/Datos_Limpios.xlsx`. Partimos de esta base para realizar el EDA de `EDA/EDA_Flex.ipynb`; después del análisis exploratorio realizaremos el preprocesamiento necesario para el modelado.
 
 Para juntarlos, se organizaron los tickets y paros en tablas separadas, se homologaron nombres y categorías, se depuraron registros repetidos y se relacionaron los paros con sus tickets mediante el identificador de ticket. También se calcularon duraciones, campos de calendario e intervalos entre eventos, y se incorporó el histórico disponible en las hojas y la caché de una tabla dinámica. Estas transformaciones todavía no están documentadas en un notebook de preprocesamiento reproducible.
 
@@ -15,12 +15,14 @@ Para juntarlos, se organizaron los tickets y paros en tablas separadas, se homol
 - Son registros de mantenimiento y paros, sin series de sensores ni un calendario completo de operación. Un paro no necesariamente representa una falla técnica.
 - Hay campos de clasificación incompletos, paros sin ticket y cruces que requieren revisión. `Asset` agrupa tipo de equipo y celda, por lo que no siempre identifica una máquina física.
 
-**En la próxima sesión se recibirá más información sobre los datos**, sus campos y las reglas de captura. Las interpretaciones actuales son preliminares y deberán validarse con esa información.
+**Lo pendiente para la próxima sesión es comprender todas las variables de los dos archivos ya entregados**: su significado, unidades, forma de captura y relación con la operación de las máquinas. No estamos a la espera de nuevos archivos para iniciar el trabajo; necesitamos aclarar cómo interpretar los datos disponibles.
 
 ## Preprocesamiento antes del modelado
 
-1. Confirmar el significado de los campos, la identidad de cada máquina y qué eventos se considerarán fallas, así como el horizonte que se quiere predecir.
-2. Crear un notebook reproducible desde los archivos crudos, documentando la homologación de nombres, fechas, unidades y valores faltantes.
+Con los hallazgos del EDA y las aclaraciones sobre las variables, deberíamos realizar lo siguiente:
+
+1. Elaborar un diccionario de variables y confirmar la identidad de cada máquina, qué eventos se considerarán fallas y el horizonte que se quiere predecir.
+2. Crear un notebook reproducible desde los dos archivos originales que revise la preparación de `Datos_Limpios` y documente la homologación de nombres, tipos de datos, fechas y unidades. Definir el tratamiento de faltantes por variable, sin confundir valores ausentes con ceros.
 3. Revisar duplicados y cruces por ticket. No eliminar eventos solo por compartir celda y horario, ya que pueden involucrar equipos distintos.
 4. Validar duraciones, solapamientos y períodos de cobertura. Construir observaciones por máquina y fecha, incluyendo períodos sin falla solo cuando se confirme que existe seguimiento.
 5. Generar variables históricas usando únicamente información disponible antes de la predicción. La duración final y las notas de cierre de una falla no pueden usarse para anticipar esa misma falla.
