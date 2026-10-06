@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0-reproduccion-eda",
+  "proposito": "Reproducir la base del EDA desde fuentes, sin afirmar aptitud para modelado ni corrección semántica de todas las decisiones heredadas.",
+  "seleccion_ticket_ultima_fila": {
+    "REQ-1732864": "La referencia conserva Fittings Failure/Replacement de la segunda fila. Ambas filas están en el original. Regla de compatibilidad, pendiente de validación.",
+    "REQ-1756815": "La referencia conserva Pump Failure Failure/Replacement de la segunda fila. Ambas filas están en el original. Regla de compatibilidad, pendiente de validación."
+  },
+  "categorias_paro": {
+    "CAMBIO DE MODELO - FALLA MANTENIMIENTO": "Failure during changeover",
+    "MANTENIMIENTO - FALTA DE REFACCIONES": "Waiting for spare parts",
+    "MANTENIMIENTO - LIMPIEZA DE HUSILLO": "Screw cleaning",
+    "MANTENIMIENTO - MANTTO. CORRECTIVO": "Corrective failure"
+  },
+  "clases_no_correctivas": ["NOT CORRECTIVE", "Operational Issues", "Mold", "MESPro Failure", "Drying time"],
+  "inferencias_tipo_por_nota": {
+    "Hot Runner": "Control Hot Runner",
+    "Robot": "Robot",
+    "Cortadora": "Cortadora",
+    "Amp foil feeder": "Foil Feeder",
+    "Blender": "Blender",
+    "cortadora no calienta": "Cortadora",
+    "Contactor secador": "Secador",
+    "Robot levas": "Robot",
+    "Toma de vacio Robot, Tiempo de atencion": "Robot"
+  }
+}

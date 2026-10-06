@@ -1,0 +1,15 @@
+# Fuentes locales: nunca versionar ni subir.
+/Originales/
+Resumen Downtime Current.xlsx
+Clasificacion de Tickets 2021.xlsm
+
+# Archivos temporales de Excel, macOS y Python.
+.DS_Store
+~$*
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Reportes detallados regenerables (pueden contener datos de las fuentes).
+/Preprocesamiento/reportes/
+*.tmp.xlsx
