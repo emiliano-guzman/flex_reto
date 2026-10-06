@@ -36,7 +36,7 @@ Colocar los dos originales en `Originales/` (carpeta local excluida de Git), ins
 
 El proceso genera `Datos/datos_preprocesados.xlsx` y reportes locales de trazabilidad, exclusiones, incidencias y comparación.
 
-Las tres tablas de eventos se reproducen sin diferencias en los valores comparados. Los resúmenes se recalculan para poder leerlos con Python. La referencia manual solo se utiliza para comparar; no alimenta la generación. Las reglas heredadas ambiguas permanecen señaladas: **reproducir el EDA no significa que la salida esté lista para entrenar directamente**. Ver [instrucciones y reglas](Preprocesamiento/README.md).
+Las tres tablas de eventos se reproducen sin diferencias en los valores comparados. Los resúmenes se recalculan para poder leerlos con Python. La referencia manual solo se utiliza para comparar; no alimenta la generación. Las reglas heredadas ambiguas permanecen señaladas: **reproducir el EDA no significa que la salida esté lista para entrenar directamente**. Ver [instrucciones y reglas](Preprocesamiento/Preprocesamiento.ipynb).
 
 ## Pendiente antes del modelado
 
