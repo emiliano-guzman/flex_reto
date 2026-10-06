@@ -4,6 +4,23 @@ Este proceso reconstruye las tablas de `Datos_Limpios.xlsx` desde los dos origin
 
 El objetivo de esta versión es reproducir y documentar lo que se usó en el EDA. **`datos_preprocesados.xlsx` todavía no es una matriz de entrenamiento ni contiene una etiqueta predictiva validada.** Reproducir una decisión anterior no prueba que sea correcta para modelar.
 
+## Qué representa la información disponible
+
+Según la aclaración compartida por el equipo, los tickets corresponden a reparaciones. Disponemos de registros de fallas, paros e intervenciones, pero no de períodos confirmados de operación normal por máquina. Esta interpretación y la cobertura deben confirmarse con Flex.
+
+El preprocesamiento sigue siendo útil para reproducir el EDA. Su salida debe entenderse como una base histórica de reparaciones y paros, no como un seguimiento completo del estado de las máquinas. Un ticket no garantiza una falla distinta y un intervalo entre tickets no representa horas operativas ni tiempo entre fallas validado. No se renombran los campos heredados para mantener la comparación con el EDA, pero se limita su interpretación.
+
+No se crean filas de funcionamiento normal ni etiquetas negativas usando la ausencia de registros. Tampoco se construyen conjuntos de entrenamiento, validación o prueba. Los controles de software existentes comprueban la reproducción y no son particiones de datos para un modelo.
+
+Antes de decidir un objetivo predictivo, preguntaremos a Flex:
+
+1. ¿Qué problema esperan resolver con estos archivos y por qué se seleccionaron estas fuentes?
+2. ¿Cada ticket corresponde a una falla, una intervención o una actualización? ¿Cómo se agrupan varias reparaciones de la misma falla?
+3. ¿Se registran todas las fallas de todos los equipos o solo ciertos casos? ¿Qué equipos y períodos están cubiertos? ¿Cómo debe interpretarse un período sin tickets?
+4. ¿Qué fecha representa el inicio real de la falla y qué campos estaban disponibles al reportarla, antes del diagnóstico y cierre?
+
+Si se debe trabajar únicamente con estos archivos, se conservará esta limitación y se acordará un objetivo compatible con los registros. Sin cobertura y exposición confirmadas no puede asumirse un contraste válido entre máquinas fallando y operando normalmente. Tampoco puede afirmarse una probabilidad de falla, vida útil restante o tasa por hora de operación a partir de estos registros por sí solos.
+
 ## Ejecución
 
 1. Mantener ambos archivos fuera de Git, en la carpeta local `Originales/` de la raíz:
@@ -48,5 +65,7 @@ La comparación revisa todas las filas y columnas de las tres tablas de eventos,
 La comparación es una prueba de reproducción, no una validación independiente de las decisiones de negocio. El Excel generado mantiene las cinco tablas y materializa los resúmenes para poder leerlos con pandas. No se busca igualdad binaria del `.xlsx`, de su formato visual ni de sus fórmulas.
 
 ## Antes de modelar
+
+Estos pasos quedan pendientes y condicionados a las aclaraciones de Flex. No se realizan particiones de datos en esta etapa.
 
 Comprender todas las variables con Flex; validar IDs de equipos y duplicados ambiguos; definir falla y horizonte; construir observaciones por máquina y tiempo con cobertura suficiente; usar solo antecedentes disponibles al predecir; separar entrenamiento y prueba por tiempo. No usar duración final, cierre o agregados de todo el período para anticipar esa misma falla. No se entrenó ningún modelo en esta etapa.

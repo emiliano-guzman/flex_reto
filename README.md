@@ -17,6 +17,19 @@ Para juntarlos, se organizaron los tickets y paros en tablas separadas, se homol
 
 **Lo pendiente para la próxima sesión es comprender todas las variables de los dos archivos ya entregados**: su significado, unidades, forma de captura y relación con la operación de las máquinas. No estamos a la espera de nuevos archivos para iniciar el trabajo; necesitamos aclarar cómo interpretar los datos disponibles.
 
+## Alcance y limitaciones actuales
+
+Según la aclaración compartida por el equipo, los tickets registran reparaciones y la información disponible se centra en fallas e intervenciones; no contamos con períodos confirmados de operación normal de cada máquina. Falta confirmar con Flex la cobertura y el propósito de los archivos entregados.
+
+- Un ticket no equivale necesariamente a una falla distinta. Una falla puede involucrar varios registros o intervenciones, y no todo paro es una falla técnica.
+- La ausencia de un ticket no demuestra que una máquina estuviera funcionando. No generamos ejemplos de “no falla” a partir de días sin registros.
+- Los intervalos entre tickets son tiempos entre registros, no horas de operación ni una medida validada de tiempo entre fallas.
+- Diagnóstico, reparación y notas de cierre pueden conocerse después del evento; no son automáticamente señales para anticiparlo.
+
+Si Flex indica trabajar solo con estos archivos, el alcance deberá ajustarse a lo que permitan demostrar. Sin confirmar qué equipos estuvieron observados, durante qué períodos y si se registran todas sus fallas, no podemos justificar una probabilidad de falla frente a operación normal. La base sí permite describir las reparaciones y los paros registrados.
+
+Preguntaremos a Flex qué objetivo esperan resolver con estos archivos, cómo se relacionan tickets, fallas y equipos, y si el registro es completo o una selección de casos. **Por ahora solo se reproduce y documenta la base del EDA: no se construyen etiquetas predictivas ni conjuntos de entrenamiento, validación o prueba.**
+
 ## Reproducir los datos del EDA
 
 Colocar los dos originales en `Originales/` (carpeta local excluida de Git), instalar `Preprocesamiento/requirements.txt` y ejecutar todas las celdas de [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). El proceso genera `Datos/datos_preprocesados.xlsx` y reportes locales de trazabilidad, exclusiones, incidencias y comparación.
@@ -25,7 +38,7 @@ Las tres tablas de eventos se reproducen sin diferencias en los valores comparad
 
 ## Pendiente antes del modelado
 
-Con los hallazgos del EDA y las aclaraciones sobre las variables, deberíamos realizar lo siguiente:
+Los siguientes pasos son propuestas futuras, condicionadas a las respuestas de Flex; no se ejecutan en esta etapa:
 
 1. Elaborar un diccionario de variables y confirmar la identidad de cada máquina, qué eventos se considerarán fallas y el horizonte que se quiere predecir.
 2. Validar las equivalencias y reglas reconstruidas en el notebook con las aclaraciones de Flex. Definir el tratamiento de faltantes por variable, sin confundir valores ausentes con ceros, y versionar cualquier cambio de criterio.
