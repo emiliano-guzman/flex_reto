@@ -1,50 +1,62 @@
 # Flex · TC3009C
 
-El reto busca anticipar fallas en máquinas para apoyar la planeación del mantenimiento. Actualmente se cuenta con un análisis exploratorio (EDA); el modelado está pendiente.
+El reto busca anticipar fallas en máquinas para apoyar la planeación del mantenimiento. El proyecto cuenta con un primer análisis exploratorio (EDA) y un preprocesamiento reproducible de los archivos originales, actualizado después de la sesión con Flex del **06/10/26**. El modelado está pendiente.
 
-## Preparación para el EDA
+## Datos disponibles
 
-Los datos del reto ya fueron entregados en los archivos `Resumen Downtime Current.xlsx` y `Clasificacion de Tickets 2021.xlsm`. Ambos se integraron manualmente en `Datos/Datos_Limpios.xlsx`. Partimos de esta base para realizar el EDA de `EDA/EDA_Flex.ipynb`; después del análisis exploratorio realizaremos el preprocesamiento necesario para el modelado.
+Trabajamos con dos archivos proporcionados por Flex:
 
-Para juntarlos, se organizaron los tickets y paros en tablas separadas, se homologaron nombres y categorías, se depuraron registros repetidos y se relacionaron los paros con sus tickets mediante el identificador de ticket. También se calcularon duraciones, campos de calendario e intervalos entre eventos, y se incorporó el histórico disponible en las hojas y la caché de una tabla dinámica. Su reproducción está documentada en `Preprocesamiento/Preprocesamiento.ipynb`, con catálogos explícitos y comprobaciones contra la base del EDA.
+- **`Resumen Downtime Current.xlsx`**: registros de paros cargados a mantenimiento, con inicio, fin, duración y clasificaciones.
+- **`Clasificacion de Tickets 2021.xlsm`**: registros de tickets de mantenimiento y un histórico disponible en hojas y en la caché de una tabla dinámica.
 
-## Características importantes de los datos
+Un ticket y un paro representan registros distintos: puede haber paros sin ticket y varios paros relacionados con un mismo ticket. El tiempo que un ticket permanece abierto no equivale necesariamente al tiempo real de paro. Los nombres de las hojas tampoco garantizan el período que contienen; se utilizan las fechas de los registros.
 
-- La base reciente contiene **11,107 tickets y 10,161 paros**, de enero de 2025 a agosto de 2026; agosto es parcial. Es la base principal del EDA.
-- Se conservaron **14,028 tickets históricos** de 2020, 2021 y 2023, con períodos sin información. No representan un historial continuo.
-- Son registros de mantenimiento y paros, sin series de sensores ni un calendario completo de operación. Un paro no necesariamente representa una falla técnica.
-- Hay campos de clasificación incompletos, paros sin ticket y cruces que requieren revisión. `Asset` agrupa tipo de equipo y celda, por lo que no siempre identifica una máquina física.
+## Preprocesamiento actual
 
-**Lo pendiente para la próxima sesión es comprender todas las variables de los dos archivos ya entregados**: su significado, unidades, forma de captura y relación con la operación de las máquinas. No estamos a la espera de nuevos archivos para iniciar el trabajo; necesitamos aclarar cómo interpretar los datos disponibles.
+[Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) parte directamente de los dos originales. Todo el código, las reglas y las explicaciones están dentro del notebook, organizados por secciones. No depende de la base manual del EDA, del catálogo de equivalencias ni de ejecutar otro notebook.
 
-## Alcance y limitaciones actuales
+El proceso limpia formatos y ausencias, convierte fechas y duraciones, vincula paros con tickets sin multiplicar filas y conserva la referencia al registro de origen. Señala repeticiones, clasificaciones contradictorias y cruces dudosos para revisión. No elimina un evento solo por compartir horario, tener duración cero o superar 24 horas, ni completa categorías mediante suposiciones.
 
-Según la aclaración compartida por el equipo, los tickets registran reparaciones y la información disponible se centra en fallas e intervenciones; no contamos con períodos confirmados de operación normal de cada máquina. Falta confirmar con Flex la cobertura y el propósito de los archivos entregados.
+## Cómo reproducirlo
 
-- Un ticket no equivale necesariamente a una falla distinta. Una falla puede involucrar varios registros o intervenciones, y no todo paro es una falla técnica.
-- La ausencia de un ticket no demuestra que una máquina estuviera funcionando. No generamos ejemplos de “no falla” a partir de días sin registros.
-- Los intervalos entre tickets son tiempos entre registros, no horas de operación ni una medida validada de tiempo entre fallas.
-- Diagnóstico, reparación y notas de cierre pueden conocerse después del evento; no son automáticamente señales para anticiparlo.
+1. Clonar o descargar el repositorio y colocar los dos archivos originales, con sus nombres completos, dentro de una carpeta `Originales/` en la raíz de `flex_reto`. Esta carpeta está excluida de Git; los originales deben obtenerse por separado.
+2. Usar un entorno Python con kernel de Jupyter. Desde la raíz del repositorio, instalar las dependencias en ese mismo entorno:
 
-Si Flex indica trabajar solo con estos archivos, el alcance deberá ajustarse a lo que permitan demostrar. Sin confirmar qué equipos estuvieron observados, durante qué períodos y si se registran todas sus fallas, no podemos justificar una probabilidad de falla frente a operación normal. La base sí permite describir las reparaciones y los paros registrados.
+   ```bash
+   python -m pip install -r Preprocesamiento/requirements.txt
+   ```
 
-Preguntaremos a Flex qué objetivo esperan resolver con estos archivos, cómo se relacionan tickets, fallas y equipos, y si el registro es completo o una selección de casos. **Por ahora solo se reproduce y documenta la base del EDA: no se construyen etiquetas predictivas ni conjuntos de entrenamiento, validación o prueba.**
+   El notebook se verificó con Python 3.12. Seleccionar ese entorno como kernel en Jupyter o VS Code.
+3. Abrir [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) desde la raíz o desde `Preprocesamiento/`. Si los originales están en otra ubicación, ajustar `ORIGINALES` en la primera celda de código.
+4. Reiniciar el kernel y ejecutar todas las celdas en orden. Revisar los resultados y las comprobaciones; si alguna falla, resolver la causa antes de continuar.
 
-## Reproducir los datos del EDA
+El notebook genera **`Preprocesamiento/reportes/datos_preparados.xlsx`**. La carpeta `reportes/` permanece local y está excluida de Git. Los originales y la base del primer EDA no se sobrescriben.
 
-Colocar los dos originales en `Originales/` (carpeta local excluida de Git), instalar `Preprocesamiento/requirements.txt` y ejecutar todas las celdas de [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). Todo el proceso se muestra directamente en el notebook, con explicaciones antes del código e interpretación de los resultados. No depende de scripts `.py` ni de configuraciones `.json`; las reglas y comprobaciones están en sus celdas. `equivalencias.csv` se conserva como tabla de consulta de nombres.
+## Resultado esperado
 
-El proceso genera `Datos/datos_preprocesados.xlsx` y reportes locales de trazabilidad, exclusiones, incidencias y comparación.
+Con la versión actual de los originales, el archivo contiene:
 
-Las tres tablas de eventos se reproducen sin diferencias en los valores comparados. Los resúmenes se recalculan para poder leerlos con Python. La referencia manual solo se utiliza para comparar; no alimenta la generación. Las reglas heredadas ambiguas permanecen señaladas: **reproducir el EDA no significa que la salida esté lista para entrenar directamente**. Ver [instrucciones y reglas](Preprocesamiento/Preprocesamiento.ipynb).
+| Hoja | Contenido |
+| --- | --- |
+| `Paros` | 10,167 registros de paros, con duraciones, vínculos y señales de revisión. |
+| `Tickets` | 11,146 registros de tickets; un mismo ID puede tener varias versiones conservadas. |
+| `Historico` | 14,028 registros de 2020, 2021 y 2023, con su procedencia. |
+| `Incidencias` | Referencias a registros apartados o que requieren revisión; una fila puede tener varias incidencias. |
+| `Fuentes` | Huellas SHA-256 de los originales y versiones del entorno registradas por el notebook. |
 
-## Pendiente antes del modelado
+Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos corresponden a registros, no necesariamente a fallas distintas, y pueden cambiar si se actualizan los originales. Las hojas separan tipos de información; **no son particiones de entrenamiento, validación o prueba**.
 
-Los siguientes pasos son propuestas futuras, condicionadas a las respuestas de Flex; no se ejecutan en esta etapa:
+El notebook comprueba la conservación de registros, los cálculos de duración y la trazabilidad. Después de exportar, vuelve a leer todas las hojas y verifica sus valores.
 
-1. Elaborar un diccionario de variables y confirmar la identidad de cada máquina, qué eventos se considerarán fallas y el horizonte que se quiere predecir.
-2. Validar las equivalencias y reglas reconstruidas en el notebook con las aclaraciones de Flex. Definir el tratamiento de faltantes por variable, sin confundir valores ausentes con ceros, y versionar cualquier cambio de criterio.
-3. Revisar duplicados y cruces por ticket. No eliminar eventos solo por compartir celda y horario, ya que pueden involucrar equipos distintos.
-4. Validar duraciones, solapamientos y períodos de cobertura. Construir observaciones por máquina y fecha, incluyendo períodos sin falla solo cuando se confirme que existe seguimiento.
-5. Generar variables históricas usando únicamente información disponible antes de la predicción. La duración final y las notas de cierre de una falla no pueden usarse para anticipar esa misma falla.
-6. Separar entrenamiento, validación y prueba por tiempo, y ajustar imputaciones o transformaciones únicamente con entrenamiento.
+## Primer EDA y su reproducibilidad
+
+El [primer EDA](EDA/EDA_Flex.ipynb) se realizó con `Datos/Datos_Limpios.xlsx`, una base que integramos y modificamos manualmente a partir de los originales. Conservamos [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) para reproducir aquella preparación y aclarar cómo se obtuvieron los datos del análisis inicial. Sus instrucciones y el uso de `equivalencias.csv` están documentados allí; no es un paso previo al preprocesamiento actual.
+
+## Alcance y trabajo pendiente
+
+La base actual prepara los registros para continuar el análisis; no constituye todavía una matriz lista para entrenar un modelo. No se han creado etiquetas predictivas, particiones ni modelos.
+
+- **Cobertura:** no contamos con períodos completos y confirmados de operación normal. Un día sin ticket no demuestra que una máquina estuviera funcionando; no se generan ejemplos de “no falla” ni horas operativas a partir de esa ausencia.
+- **Significado e identidad:** falta completar el diccionario de variables, validar clasificaciones y resolver qué identificador representa cada máquina física. Tipo de equipo y celda no bastan para asegurar esa identidad.
+- **Objetivo y variables:** se debe definir qué evento se considerará falla, el horizonte y el momento de predicción. Diagnósticos, notas de cierre y duración final pueden conocerse después del evento y no deben utilizarse para anticipar esa misma falla.
+- **Preparación posterior:** una vez definido el modelado, se decidirán las particiones temporales y el tratamiento de faltantes, escalado o codificación, ajustando las transformaciones que aprendan de los datos únicamente con entrenamiento.
