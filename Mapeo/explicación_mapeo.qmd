@@ -1,0 +1,75 @@
+# Explicación de los resultados del mapeo
+
+**El 40% es el resultado global del algoritmo en las 949 notas de prueba. El 19% corresponde a otra estrategia mucho más sencilla; no es el desempeño del algoritmo dentro de la categoría `operation`.**
+
+## 1. ¿Qué significa el 40%?
+
+Para evaluarlo, tomamos **949 notas cuya categoría AB ya conocemos**, pero que no se usaron para entrenarlo.
+
+Al algoritmo le damos solamente el texto de Q. Después comparamos su respuesta con la categoría registrada en AB:
+
+| Texto de Q —ejemplo inventado— | Categoría real en AB | Respuesta del algoritmo | Evaluación |
+| --- | --- | --- | --- |
+| “Se cambió la manguera de aire” | `air hose` | `air hose` | Acierto |
+| “Se revisó el motor” | `motor` | `operation` | Error |
+
+Hacemos esa comparación para **las 949 notas, de todas las categorías presentes en prueba**. El algoritmo coincide con AB en aproximadamente **40 de cada 100**.
+
+Ese es el resultado principal para la tarea solicitada: **recibir un texto y devolver una categoría**.
+
+## 2. ¿Qué significa el 19%?
+
+Imagina un programa que **no lee el texto y siempre responde `operation`**.
+
+Como 180 de las 949 notas de prueba tienen esa categoría, acertaría esos 180 casos simplemente por responder la categoría más frecuente en entrenamiento:
+
+**180 ÷ 949 ≈ 19%.**
+
+Usamos esa estrategia como comparación:
+
+- Responder siempre lo mismo: **19% de aciertos**.
+- Leer el texto con nuestro algoritmo: **40% de aciertos**.
+
+Por tanto, el algoritmo mejora **21 puntos porcentuales** sobre esa referencia. Esto muestra que aprovecha información del texto, aunque todavía comete bastantes errores.
+
+## 3. ¿Qué significa el 61.7%?
+
+El algoritmo puede ordenar varias categorías según su puntuación. Por ejemplo:
+
+> **Categoría real:** `motor`
+>
+> **Sugerencias:** 1. `operation`, 2. `motor`, 3. `installation`.
+
+En este caso:
+
+- **Una sola respuesta:** es un error, porque la primera fue `operation`.
+- **Tres sugerencias:** cuenta como acierto porque `motor` aparece entre ellas.
+
+El **61.7%** significa que la categoría real está entre las primeras tres sugerencias en aproximadamente **62 de cada 100 notas**.
+
+**No sustituye al 40% ni significa que el algoritmo elija correctamente entre esas tres.** Es un resultado adicional útil si una persona revisará una lista de opciones. Tampoco representa la confianza de una predicción individual: es una medida calculada sobre las notas de prueba.
+
+## 4. ¿Qué explica la gráfica de F1?
+
+La gráfica responde a otra pregunta: **¿qué tan bien distingue el algoritmo cada categoría?**
+
+Muestra las **12 categorías con más ejemplos de prueba**, no todas. `n=57`, por ejemplo, significa que había 57 notas cuya categoría real era `screw cleaning`.
+
+El **F1** combina dos aspectos:
+
+- Si encuentra los casos que realmente pertenecen a esa categoría.
+- Si evita asignar esa categoría a notas que pertenecen a otras.
+
+Va de 0 a 1; un valor más alto es mejor. **Un F1 de 0.825 no significa 82.5% de aciertos.**
+
+La gráfica muestra que el desempeño es desigual: distingue mejor `screw cleaning` que `reset`. No se deben promediar esas 12 barras para obtener el resultado global.
+
+## 5. ¿Qué reportar al presentar?
+
+**Ya evaluamos el algoritmo completo sobre las notas de prueba.** Conviene presentar primero el resultado global y después la gráfica para explicar las diferencias:
+
+> Evaluamos el algoritmo con 949 notas reservadas, comparando su categoría propuesta con la registrada en AB. Obtuvo 40% de aciertos, frente al 19% de una estrategia que siempre responde la categoría más frecuente. El desempeño varía entre categorías, como muestra la gráfica de F1. Por ello, la implementación funciona como una primera aproximación, pero sus respuestas todavía requieren revisión.
+
+El **61.7% entre tres sugerencias** se puede mencionar después como función adicional.
+
+Para complementar la evaluación global, también obtuvimos **F1 macro de 0.106**, que da el mismo peso a cada categoría evaluada. Su valor bajo indica que el 40% global no implica un buen desempeño en todas las categorías. Además, esta evaluación fue consultada durante el desarrollo; una muestra nueva permitiría confirmar el rendimiento de forma independiente.
