@@ -17,3 +17,7 @@ __pycache__/
 # Operación: originales y base preparada sensibles, solo locales.
 /Datos/Datos2Flex/
 /Datos/datos_operación.xlsx
+
+# EDA: base manual y reconstrucción sensibles, solo locales.
+/Datos/Datos_Limpios.xlsx
+/Datos/datos_preprocesados.xlsx
