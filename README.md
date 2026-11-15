@@ -14,7 +14,7 @@ Los notebooks incluyen el código, las decisiones de preparación, las gráficas
 | Carpeta | Contenido |
 | --- | --- |
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
-| `Datos/` | Carpeta local para la base manual del EDA, su reconstrucción y los nuevos datos de operación. Los Excel de estas etapas no se incluyen en la versión actual del repositorio. |
+| `Datos/` | Contiene `Datos_Limpios.xlsx`, la única base Excel versionada. Las bases generadas y los originales mensuales se guardan aquí solo de forma local. |
 | [Preprocesamiento](Preprocesamiento/Preprocesamiento.ipynb) | Preparación de los dos originales iniciales, reproducción del EDA y preparación independiente de operación. |
 | [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Clasificación de notas de cierre y explicación de sus resultados. |
 | [Downtime](Downtime/Downtime.ipynb) | Estimación de duración de paros y comparación con una referencia sencilla. |
@@ -22,7 +22,7 @@ Los notebooks incluyen el código, las decisiones de preparación, las gráficas
 
 ## Datos de entrada y confidencialidad
 
-**Los originales y los datos preparados se manejan localmente por privacidad y confidencialidad.** Limpiar o transformar un archivo no elimina su información sensible. Los archivos excluidos no se descargan al clonar el repositorio: una persona autorizada debe obtener los originales por el medio acordado con el equipo y ejecutar los notebooks para generar las salidas.
+**Los originales y las bases generadas se manejan localmente por privacidad y confidencialidad. La única base Excel incluida en el repositorio privado es `Datos/Datos_Limpios.xlsx`, como referencia del primer EDA.** Limpiar o transformar un archivo no elimina su información sensible. Los archivos excluidos no se descargan al clonar el repositorio: una persona autorizada debe obtener los originales por el medio acordado con el equipo y ejecutar los notebooks para generar las salidas.
 
 La primera entrega de Flex contiene:
 
@@ -54,8 +54,9 @@ flex_reto/
 │   │   ├── Stop Machine By Line Mes Agosto.xlsx
 │   │   ├── Stop Machine By Line Mes Septiembre.xlsx
 │   │   └── Stop Machine By Line Mes Octubre.xlsx
-│   ├── Datos_Limpios.xlsx                    # Base manual opcional, local
-│   ├── datos_preprocesados.xlsx              # Generado para reproducir el EDA
+│   ├── Datos_Limpios.xlsx                    # Base manual versionada para el EDA
+│   ├── datos_preprocesados.xlsx              # Reconstrucción local de Datos_Limpios
+│   ├── datos_preparados.xlsx                 # Generado localmente para Downtime
 │   └── datos_operación.xlsx                  # Generado: Eventos y Mensual
 ├── Preprocesamiento/
 │   ├── preprocesamiento_eda.ipynb
@@ -64,7 +65,6 @@ flex_reto/
 │   ├── equivalencias.csv                     # Catálogo versionado, necesario para EDA
 │   ├── requirements.txt
 │   └── reportes/                             # Generada localmente, excluida de Git
-│       ├── datos_preparados.xlsx             # Entrada del Downtime actual
 │       └── clasificacion_Q_AB/               # Salidas locales del mapeo
 ├── EDA/
 │   └── EDA_Flex.ipynb
@@ -75,9 +75,21 @@ flex_reto/
     └── requirements.txt
 ```
 
-**Excepción importante:** `Datos_Limpios.xlsx` fue preparado manualmente para el primer EDA; ningún notebook lo genera. Una copia autorizada permite repetir aquel análisis y comparar la reconstrucción. Sin esa copia, `preprocesamiento_eda.ipynb` puede generar `datos_preprocesados.xlsx` desde los originales, pero no confirmar la coincidencia con la base manual.
+### Qué archivo corresponde a cada proceso
 
-`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, los tres Excel locales mostrados bajo `Datos/` y todo `Preprocesamiento/reportes/`. `equivalencias.csv` es un catálogo necesario para reproducir las decisiones del EDA, no un reporte generado. Las dos bases del EDA se retiraron de la versión actual; esa retirada no elimina sus copias de commits anteriores. Los notebooks con salidas y los entregables también deben compartirse únicamente con personas autorizadas.
+| Proceso | Entrada | Resultado y uso |
+| --- | --- | --- |
+| EDA original | `Datos/Datos_Limpios.xlsx`, preparado manualmente e incluido en el repositorio privado. | `EDA/EDA_Flex.ipynb` analiza esa base. |
+| Reproducción de la preparación del EDA | Los dos originales iniciales y `Preprocesamiento/equivalencias.csv`. | `preprocesamiento_eda.ipynb` genera localmente `Datos/datos_preprocesados.xlsx` para reproducir y comparar la base manual. |
+| Preparación posterior a la sesión | Los dos originales iniciales. | `Preprocesamiento.ipynb` genera localmente `Datos/datos_preparados.xlsx`; su hoja `Paros` alimenta el primer notebook de Downtime. |
+| Mapeo Q–AB | `Originales/Clasificacion de Tickets 2021.xlsm`, hoja `Data`. | `Mapeo_Q_AB.ipynb` prepara sus propios textos y categorías; no usa `datos_preparados.xlsx` ni `datos_preprocesados.xlsx`. |
+| Nueva operación | Los diez originales mensuales en `Datos/Datos2Flex/`. | `Preprocesamiento_operación.ipynb` genera localmente `Datos/datos_operación.xlsx`, separado del primer modelo de Downtime. |
+
+**Sí se reproduce la base del EDA.** `datos_preprocesados.xlsx` es el resultado de esa reproducción. La ejecución documentada dio **cero diferencias en los campos comprobados** contra `Datos_Limpios.xlsx`. La comprobación incluye las tablas de eventos, atributos y claves indicados en el notebook; los resúmenes se recalculan y verifican. No se afirma igualdad binaria de ambos Excel ni igualdad con valores de fórmulas que la referencia no tenía guardados.
+
+**`equivalencias.csv` sí es necesario:** contiene 832 correspondencias de nombres y categorías para reproducir las decisiones manuales del primer EDA. Se conserva como entrada versionada del preprocesamiento del EDA. No es un reporte sobrante ni se utiliza en el mapeo Q–AB o en `Preprocesamiento.ipynb`.
+
+`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, `Datos/datos_preprocesados.xlsx`, `Datos/datos_preparados.xlsx`, `Datos/datos_operación.xlsx` y `Preprocesamiento/reportes/`. `Datos_Limpios.xlsx` es la única base Excel que se conserva versionada. El repositorio y sus contenidos siguen siendo de acceso restringido; quitar archivos de la versión actual no elimina sus copias históricas.
 
 ## Cómo reproducir el trabajo
 
@@ -107,7 +119,7 @@ Reiniciar el kernel y ejecutar todas las celdas en orden. La carpeta de trabajo 
 | --- | --- | --- |
 | Preprocesamiento actual | Los dos originales en `Originales/`. | Ejecutar [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) desde la raíz o desde `Preprocesamiento/`. |
 | Mapeo Q–AB | El archivo original de tickets. | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb) desde la raíz o desde `Mapeo/`. Es independiente del preprocesamiento. |
-| Downtime actual | `Preprocesamiento/reportes/datos_preparados.xlsx`, hoja `Paros`. | Ejecutar primero `Preprocesamiento.ipynb` y después [Downtime.ipynb](Downtime/Downtime.ipynb) con `Downtime/` como carpeta de trabajo. |
+| Downtime actual | `Datos/datos_preparados.xlsx`, hoja `Paros`. | Ejecutar primero `Preprocesamiento.ipynb` y después [Downtime.ipynb](Downtime/Downtime.ipynb) con `Downtime/` como carpeta de trabajo. |
 | Nueva preparación de operación | Los diez archivos en `Datos/Datos2Flex/`. | Ejecutar [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb) con `Preprocesamiento/` como carpeta de trabajo. Genera `Datos/datos_operación.xlsx`; no requiere ejecutar los otros preprocesamientos. |
 
 La comparación de nombres con `datos_preparados.xlsx` dentro del nuevo preprocesamiento de operación es opcional: si ese archivo no existe, se omite sin impedir la generación de la nueva base. Los distintos procesos son independientes, salvo la dependencia explícita de Downtime respecto a `Preprocesamiento.ipynb`.
@@ -117,7 +129,7 @@ Downtime lee directamente el archivo preparado mediante una ruta relativa; no re
 ### 3. Reproducir el EDA inicial, si se requiere
 
 1. Ejecutar [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) desde la raíz o desde `Preprocesamiento/`. Utiliza los originales y `Preprocesamiento/equivalencias.csv`; genera `Datos/datos_preprocesados.xlsx` y compara la reconstrucción con `Datos/Datos_Limpios.xlsx` cuando esta referencia está disponible. Revisar las diferencias y los controles que muestra el notebook.
-2. Abrir [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con `EDA/` como carpeta de trabajo. Su variable `DATA_PATH` contiene solo `"Datos_Limpios.xlsx"`: cambiarla a `"../Datos/Datos_Limpios.xlsx"` para repetir el análisis de la base manual, o a `"../Datos/datos_preprocesados.xlsx"` para analizar la reconstrucción. Este ajuste de ruta es necesario con la organización actual del repositorio.
+2. Abrir [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con `EDA/` como carpeta de trabajo. La variable `DATA_PATH` apunta a `"../Datos/Datos_Limpios.xlsx"` para repetir el análisis de la base manual incluida. Cambiarla a `"../Datos/datos_preprocesados.xlsx"` solo si se desea analizar la reconstrucción local.
 3. Reiniciar el kernel y ejecutar todas las celdas. La reconstrucción y la base manual se comparan en su notebook; no se debe asumir que son idénticas sin revisar esa comparación.
 
 ### 4. Archivos generados y uso posterior
@@ -127,7 +139,7 @@ Todas las salidas siguientes se generan **localmente**. No deben añadirse a com
 | Etapa | Quién prepara los datos | Salida y uso |
 | --- | --- | --- |
 | Reproducción del EDA | `preprocesamiento_eda.ipynb` | `Datos/datos_preprocesados.xlsx`. La única salida externa de esta etapa; comparaciones, controles y trazabilidad se consultan dentro del notebook. |
-| Preparación para Downtime actual | `Preprocesamiento.ipynb` | `Preprocesamiento/reportes/datos_preparados.xlsx`. Downtime lee su hoja `Paros` directamente. |
+| Preparación para Downtime actual | `Preprocesamiento.ipynb` | `Datos/datos_preparados.xlsx`. Downtime lee su hoja `Paros` directamente. |
 | Mapeo | `Mapeo_Q_AB.ipynb` | Limpia los textos y prepara entrenamiento/evaluación en memoria desde el original; guarda los CSV detallados que se enumeran abajo. No necesita una copia de datos preprocesados en `Mapeo/`. |
 | Downtime actual | `Downtime.ipynb` | Prepara características y particiones en memoria. Tablas, resultados y gráficas se muestran en el notebook; no exporta una nueva base ni archivos de resultados. |
 | Nueva operación | `Preprocesamiento_operación.ipynb` | `Datos/datos_operación.xlsx`, un único libro con hojas `Eventos` y `Mensual`. No genera CSV. Esta base todavía no alimenta el modelo de `Downtime.ipynb`. |
@@ -146,7 +158,7 @@ El preprocesamiento actual debe generar las cinco hojas descritas abajo y termin
 
 No elimina un evento solo por compartir horario, durar cero o superar 24 horas, ni completa categorías mediante suposiciones. La vinculación implementada sirve para preparar los registros utilizados en el análisis.
 
-La salida local es **`Preprocesamiento/reportes/datos_preparados.xlsx`**:
+La salida local es **`Datos/datos_preparados.xlsx`**:
 
 | Hoja | Contenido de la ejecución documentada |
 | --- | --- |
@@ -156,7 +168,7 @@ La salida local es **`Preprocesamiento/reportes/datos_preparados.xlsx`**:
 | `Incidencias` | Referencias a registros apartados o que requieren revisión. |
 | `Fuentes` | Información para identificar los archivos de entrada y el entorno utilizado. |
 
-Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos describen registros, no necesariamente fallas distintas. El notebook comprueba los cálculos y la conservación de información, y vuelve a leer el Excel exportado para verificar sus valores. La carpeta `Preprocesamiento/reportes/` está excluida de Git.
+Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos describen registros, no necesariamente fallas distintas. El notebook comprueba los cálculos y la conservación de información, y vuelve a leer el Excel exportado para verificar sus valores. El archivo `Datos/datos_preparados.xlsx` está excluido de Git. No se guarda una segunda copia en `Preprocesamiento/reportes/`; esa carpeta queda para los reportes locales del mapeo.
 
 ## Primer EDA y reproducibilidad
 
@@ -166,9 +178,9 @@ Esta reproducción es independiente del preprocesamiento actual y no es un paso 
 
 | Archivo | Uso |
 | --- | --- |
-| `Datos/Datos_Limpios.xlsx` | Base manual del primer EDA. |
-| `Datos/datos_preprocesados.xlsx` | Reconstrucción de la preparación del primer EDA. |
-| `Preprocesamiento/reportes/datos_preparados.xlsx` | Preparación actual desde los originales; la hoja `Paros` es la entrada de Downtime. |
+| `Datos/Datos_Limpios.xlsx` | Base manual del primer EDA, incluida en el repositorio privado. |
+| `Datos/datos_preprocesados.xlsx` | Reconstrucción local de la base manual del primer EDA; no se versiona. |
+| `Datos/datos_preparados.xlsx` | Preparación actual desde los originales; la hoja `Paros` es la entrada de Downtime. |
 
 Mapeo lee directamente el archivo original de tickets; no utiliza ninguna de estas tres bases como entrada.
 
