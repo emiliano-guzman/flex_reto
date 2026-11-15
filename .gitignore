@@ -13,3 +13,7 @@ __pycache__/
 # Reportes detallados regenerables (pueden contener datos de las fuentes).
 /Preprocesamiento/reportes/
 *.tmp.xlsx
+
+# Operación: originales y base preparada sensibles, solo locales.
+/Datos/Datos2Flex/
+/Datos/datos_operación.xlsx
