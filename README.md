@@ -63,9 +63,7 @@ flex_reto/
 │   ├── Preprocesamiento.ipynb
 │   ├── Preprocesamiento_operación.ipynb
 │   ├── equivalencias.csv                     # Catálogo versionado, necesario para EDA
-│   ├── requirements.txt
-│   └── reportes/                             # Generada localmente, excluida de Git
-│       └── clasificacion_Q_AB/               # Salidas locales del mapeo
+│   └── requirements.txt
 ├── EDA/
 │   └── EDA_Flex.ipynb
 ├── Mapeo/
@@ -140,13 +138,13 @@ Todas las salidas siguientes se generan **localmente**. No deben añadirse a com
 | --- | --- | --- |
 | Reproducción del EDA | `preprocesamiento_eda.ipynb` | `Datos/datos_preprocesados.xlsx`. La única salida externa de esta etapa; comparaciones, controles y trazabilidad se consultan dentro del notebook. |
 | Preparación para Downtime actual | `Preprocesamiento.ipynb` | `Datos/datos_preparados.xlsx`. Downtime lee su hoja `Paros` directamente. |
-| Mapeo | `Mapeo_Q_AB.ipynb` | Limpia los textos y prepara entrenamiento/evaluación en memoria desde el original; guarda los CSV detallados que se enumeran abajo. No necesita una copia de datos preprocesados en `Mapeo/`. |
+| Mapeo | `Mapeo_Q_AB.ipynb` | Limpia los textos y prepara entrenamiento/evaluación en memoria desde el original. Conserva evaluación, métricas y sugerencias dentro del notebook; no exporta CSV ni genera archivos de resultados. |
 | Downtime actual | `Downtime.ipynb` | Prepara características y particiones en memoria. Tablas, resultados y gráficas se muestran en el notebook; no exporta una nueva base ni archivos de resultados. |
 | Nueva operación | `Preprocesamiento_operación.ipynb` | `Datos/datos_operación.xlsx`, un único libro con hojas `Eventos` y `Mensual`. No genera CSV. Esta base todavía no alimenta el modelo de `Downtime.ipynb`. |
 
-El mapeo genera estos archivos dentro de la carpeta local e ignorada `Preprocesamiento/reportes/clasificacion_Q_AB/`: `evaluacion.csv`, `metricas_por_categoria.csv`, `comparacion_modelos.csv`, `validacion_alpha.csv`, `textos_con_etiquetas_contradictorias.csv`, `sugerencias_sin_AB.csv` y `ejecucion.csv`. Son salidas, no archivos que deba conseguir quien clone el repositorio. Las sugerencias no reemplazan las etiquetas originales.
+El mapeo muestra sus métricas y gráficas en el notebook. Su sección 11 explica cómo consultar las tablas de evaluación, comparación, métricas por categoría, validación, textos contradictorios, sugerencias y configuración. Las tablas completas se reconstruyen en memoria al ejecutar las celdas; las salidas visibles quedan guardadas en el `.ipynb`. No se generan CSV ni una carpeta de reportes. Las sugerencias no reemplazan las etiquetas originales.
 
-Para repetir una ejecución, reiniciar el kernel y ejecutar todas las celdas con las mismas fuentes. Los notebooks vuelven a escribir sus salidas en esas rutas. No hace falta mover datos a `EDA/`, `Mapeo/` o `Downtime/`.
+Para repetir una ejecución, reiniciar el kernel y ejecutar todas las celdas con las mismas fuentes. Los notebooks de preprocesamiento vuelven a escribir sus Excel en esas rutas; los de mapeo y Downtime actualizan sus resultados dentro del notebook. No hace falta mover datos a `EDA/`, `Mapeo/` o `Downtime/`.
 
 ### 5. Comprobar la ejecución
 
@@ -168,7 +166,7 @@ La salida local es **`Datos/datos_preparados.xlsx`**:
 | `Incidencias` | Referencias a registros apartados o que requieren revisión. |
 | `Fuentes` | Información para identificar los archivos de entrada y el entorno utilizado. |
 
-Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos describen registros, no necesariamente fallas distintas. El notebook comprueba los cálculos y la conservación de información, y vuelve a leer el Excel exportado para verificar sus valores. El archivo `Datos/datos_preparados.xlsx` está excluido de Git. No se guarda una segunda copia en `Preprocesamiento/reportes/`; esa carpeta queda para los reportes locales del mapeo.
+Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos describen registros, no necesariamente fallas distintas. El notebook comprueba los cálculos y la conservación de información, y vuelve a leer el Excel exportado para verificar sus valores. El archivo `Datos/datos_preparados.xlsx` está excluido de Git. No se guarda una segunda copia en `Preprocesamiento/reportes/`. Ninguna etapa necesita crear esa carpeta; su regla de exclusión se conserva para evitar añadir archivos auxiliares de ejecuciones anteriores.
 
 ## Primer EDA y reproducibilidad
 
@@ -211,7 +209,7 @@ Se utilizaron **3,793 ejemplos para entrenamiento y 949 para evaluación**:
 
 El ejercicio está implementado y evaluado. F1 combina qué tan correctas son las predicciones de una categoría y cuántos de sus ejemplos se recuperan; va de 0 a 1 y no equivale al porcentaje de aciertos. El desempeño varía entre categorías y las sugerencias requieren revisión humana. La evaluación es exploratoria y sus porcentajes no representan la confianza de cada respuesta.
 
-La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medidas con ejemplos. El [reporte del mapeo](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf) presenta el procesamiento, el algoritmo y sus resultados. El notebook guarda detalles y sugerencias localmente en `Preprocesamiento/reportes/clasificacion_Q_AB/`; no sobrescribe AB ni utiliza automáticamente sus propias sugerencias como etiquetas verificadas.
+La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medidas con ejemplos. El [reporte del mapeo](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf) presenta el procesamiento, el algoritmo y sus resultados. El notebook conserva las tablas de detalle y sugerencias en memoria, con instrucciones para consultarlas, sin exportar archivos adicionales. No sobrescribe AB ni utiliza automáticamente sus propias sugerencias como etiquetas verificadas.
 
 ## Estimación de duración de paros
 
