@@ -5,7 +5,7 @@ Proyecto de análisis de registros de mantenimiento de Flex. Incluye preparació
 - **Mapeo de Q a AB:** asignar una categoría de dispositivo a partir del texto de cierre de un ticket.
 - **Predicción de paros técnicos:** anticipar si una máquina tendrá un nuevo paro técnico registrado durante los siguientes siete días, utilizando su historial disponible.
 
-Los dos ejercicios están implementados y evaluados. El mapeo mejora la referencia básica, aunque necesita revisión humana. La predicción de paros permite evaluar el objetivo con los datos disponibles, pero **no demostró una mejora frente a alertar siempre**. Implementar el procedimiento no significa haber logrado una herramienta confiable para uso operativo ni predecir la fecha exacta de una falla.
+Los dos ejercicios están implementados y evaluados. El mapeo mejora la referencia básica, aunque necesita revisión humana. La predicción de paros utiliza un **árbol de decisión** que mejora la exactitud balanceada frente a alertar siempre, aunque todavía omite una parte importante de los eventos. Implementar el procedimiento no significa haber logrado una herramienta confiable para uso operativo ni predecir la fecha exacta de una falla.
 
 El código, las decisiones, las tablas, las gráficas y sus interpretaciones se consultan en los notebooks. No se exportan archivos auxiliares de resultados.
 
@@ -22,7 +22,7 @@ La única base Excel versionada es **`Datos/Datos_Limpios.xlsx`**, referencia de
 | `Preprocesamiento/` | Integración de los originales, reproducción de la preparación del EDA y preparación de los registros mensuales. |
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
 | [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
-| [Downtime](Downtime/Predicción_fallas.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
+| [Downtime](Downtime/Predicción_paros_árbol.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
 | `Entregables/` | Documentos del análisis y reporte del mapeo. |
 
 ## Datos originales
@@ -73,8 +73,7 @@ flex_reto/
 │   ├── Mapeo_Q_AB.ipynb
 │   └── explicación_mapeo.qmd
 └── Downtime/
-    ├── Predicción_fallas.ipynb
-    ├── Aspectos_importantes.qmd
+    ├── Predicción_paros_árbol.ipynb
     └── requirements.txt
 ```
 
@@ -87,7 +86,7 @@ flex_reto/
 | Integración de paros y tickets | Los dos originales iniciales. | `Preprocesamiento.ipynb` genera `Datos/datos_preparados.xlsx`. Es una integración independiente; no se requiere para el mapeo ni para la predicción semanal. |
 | Mapeo Q–AB | `Clasificacion de Tickets 2021.xlsm`, hoja `Data`. | `Mapeo_Q_AB.ipynb` prepara los textos, entrena y evalúa dentro del notebook. |
 | Preparación de operación | Los diez originales de `Datos/Datos2Flex/`. | `Preprocesamiento_operación.ipynb` genera `Datos/datos_operación.xlsx`, hojas `Eventos` y `Mensual`. |
-| Predicción de paros | `Datos/datos_operación.xlsx`. | `Predicción_fallas.ipynb` construye características y etiquetas semanales, compara métodos y presenta los resultados. |
+| Predicción de paros | `Datos/datos_operación.xlsx`. | `Predicción_paros_árbol.ipynb` construye características y etiquetas semanales, selecciona un árbol mediante validación y presenta sus resultados de prueba. |
 
 **Todos los Excel generados permanecen locales**, incluidos los de reproducción del EDA, integración y operación. Mapeo y predicción preparan sus datos de modelado en memoria: no exportan CSV, copias de Excel ni modelos guardados. No es necesario copiar datos a las carpetas de los notebooks.
 
@@ -126,7 +125,7 @@ Reiniciar el kernel y ejecutar todas las celdas en orden. Las rutas relativas de
 
 | Objetivo | Orden de ejecución | Carpeta de trabajo |
 | --- | --- | --- |
-| **Predecir paros técnicos** | Primero [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb); después [Predicción_fallas.ipynb](Downtime/Predicción_fallas.ipynb). | `Preprocesamiento/` para el primero; `Downtime/` para el segundo. |
+| **Predecir paros técnicos** | Primero [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb); después [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). | `Preprocesamiento/` para el primero; `Downtime/` para el segundo. |
 | **Mapear Q a AB** | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb); no necesita otro preprocesamiento. | Raíz del repositorio o `Mapeo/`. |
 | **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con la base manual incluida. | `EDA/`. |
 | **Reproducir la base del EDA** | Ejecutar [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) y revisar sus comparaciones. | Raíz del repositorio o `Preprocesamiento/`. |
@@ -138,7 +137,7 @@ Para predicción, el flujo completo es:
 Datos/Datos2Flex/ (diez originales)
     → Preprocesamiento/Preprocesamiento_operación.ipynb
     → Datos/datos_operación.xlsx (local)
-    → Downtime/Predicción_fallas.ipynb
+    → Downtime/Predicción_paros_árbol.ipynb
     → resultados y gráficas dentro del notebook
 ```
 
@@ -200,7 +199,9 @@ La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medid
 
 ## Predicción de paros técnicos
 
-[Predicción_fallas.ipynb](Downtime/Predicción_fallas.ipynb) responde: **al inicio de una semana, ¿se registrará un nuevo paro técnico de esta máquina durante los siguientes siete días?** Se emite una predicción cada lunes a las 00:00 para máquinas sin un paro en curso y con cobertura evaluable.
+**Versión vigente:** [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). Es la única fuente de métricas y conclusiones de predicción en este README y la versión que debe utilizarse para el reporte final. `Downtime.ipynb` y `Predicción_fallas.ipynb` se conservan únicamente como versiones antiguas; sus resultados no forman parte del análisis final aquí documentado.
+
+[Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb) responde: **al inicio de una semana, ¿se registrará un nuevo paro técnico de esta máquina durante los siguientes siete días?** Se emite una predicción cada lunes a las 00:00 para máquinas sin un paro en curso y con cobertura evaluable.
 
 Siete días es una decisión del equipo para explorar un margen de planificación semanal; no es un plazo validado por Flex ni garantiza avisar con siete días de anticipación. Se predice la presencia de un evento en esa ventana, no su fecha u hora exactas.
 
@@ -229,26 +230,35 @@ No se usan nombres de máquina como predictores, motivos futuros, totales del me
 
 La división es por fechas, no al azar. Se apartan **74 ejemplos** cuyas etiquetas no estarían disponibles al comenzar la siguiente etapa. Validación sirve para seleccionar el método y prueba para evaluarlo después de esa selección. Las mismas máquinas pueden aparecer en períodos distintos: se evalúan fechas futuras de máquinas con historial, no equipos nuevos.
 
-Se comparan seis árboles de clasificación pequeños (profundidades 2, 3 y 4, con y sin pesos equilibrados; mínimo 30 ejemplos por hoja) y dos referencias: responder siempre la clase mayoritaria y alertar si hubo un inicio técnico en los siete días anteriores.
+Se entrenan **seis árboles de decisión de clasificación**: profundidades 2, 3 y 4, con y sin pesos equilibrados y un mínimo de 30 ejemplos por hoja. La profundidad limitada mantiene reglas fáciles de revisar y el mínimo por hoja evita decisiones apoyadas en muy pocos registros. Los pesos equilibrados dan más importancia durante el aprendizaje a la clase menos frecuente, sin inventar ejemplos.
 
-La elección usa **exactitud balanceada**, que promedia el acierto en semanas con evento y sin evento. Así no se premia únicamente acertar la clase más frecuente. La regla **“repetir semana anterior”** obtuvo 0.599 en validación, frente a 0.589 del mejor árbol, y fue la seleccionada. Los árboles sí se entrenaron y compararon; no se impuso uno como solución final.
+Se elige el mejor **entre esos árboles** usando exactitud balanceada en validación: el promedio del acierto en semanas con evento y sin evento. Así se evita premiar únicamente a la clase más frecuente. En empate se prefiere menor profundidad y después pesos normales. La prueba no se utiliza para elegir estos parámetros.
 
-Antes de prueba hay 756 ejemplos con etiquetas disponibles para un reajuste con el pasado. La regla seleccionada es fija y no aprende nuevos parámetros; ese historial sí permite actualizar la referencia mayoritaria.
+El seleccionado tiene **profundidad máxima 4 y pesos equilibrados**, con exactitud balanceada de **0.589 en validación**. Se entrena de nuevo con **756 ejemplos anteriores a septiembre**, cuyas etiquetas ya estaban disponibles en ese corte. Esto recupera algunas semanas apartadas en el corte previo y permite aprender con más pasado. El árbol final tiene seis hojas.
+
+Como comprobación breve, se compara con responder siempre la clase más frecuente del pasado, que en este caso equivale a alertar siempre. Esta referencia **no sustituye al árbol ni participa en su selección**; permite saber si el modelo aporta algo más que aprovechar la frecuencia del evento.
 
 ### Resultados de prueba
 
-La prueba contiene **177 semanas con evento y diez sin evento**. Esa diferencia hace que un porcentaje de aciertos alto pueda alcanzarse alertando siempre.
+La prueba contiene **187 semanas-máquina: 177 con evento y diez sin evento**. Esa diferencia explica por qué alertar siempre puede alcanzar un porcentaje alto de aciertos sin distinguir las dos situaciones.
 
-| Método | Aciertos | Exactitud balanceada | Detección de semanas con evento |
-| --- | --- | --- | --- |
-| Alertar siempre (referencia mayoritaria) | 94.7% | 0.500 | 100% |
-| Repetir semana anterior (seleccionado en validación) | 92.5% | 0.489 | 97.7% |
+| Método | Aciertos | Exactitud balanceada | Precisión de alertas | Detección de semanas con evento | F1 |
+| --- | --- | --- | --- | --- | --- |
+| **Árbol seleccionado** | **72.7%** | **0.667** | **97.0%** | **73.4%** | **0.836** |
+| Alertar siempre (referencia) | 94.7% | 0.500 | 94.7% | 100% | 0.973 |
 
-El método seleccionado produjo **173 alertas acertadas, diez falsas alarmas y cuatro omisiones**. No identificó correctamente ninguna de las diez semanas sin evento. Su precisión de alertas fue 94.5% y su F1, 0.961; esos valores altos reflejan en buena medida lo frecuente que es el evento y no demuestran utilidad para priorizar revisiones.
+| Respuesta del árbol | Casos | Interpretación |
+| --- | --- | --- |
+| Alertas acertadas | 130 | Se emitió alerta y hubo un evento registrado. |
+| Falsas alarmas | 4 | Se emitió alerta y no hubo un evento registrado. |
+| Omisiones | 47 | Hubo un evento registrado sin alerta. |
+| Semanas sin evento correctamente identificadas | 6 | No se emitió alerta y no hubo evento registrado. |
 
-**No se obtuvo una mejora sobre alertar siempre.** La implementación permite estudiar y evaluar el problema de forma reproducible, pero sus resultados no justifican usarla como sistema confiable de alerta. No se cambió el método después de observar prueba.
+El árbol detectó **130 de 177 semanas con evento (73.4%)** y reconoció **6 de 10 semanas sin evento (60%)**. El promedio de ambos porcentajes es su exactitud balanceada de **0.667**. Emitió 134 alertas, de las cuales 130 fueron acertadas: por eso su precisión es 97.0%. Esa precisión no equivale al porcentaje total de aciertos ni a una probabilidad garantizada para cada alerta.
 
-El notebook incluye gráficas, revisión por fecha y `emitir_alerta(...)`, que aplica la regla seleccionada a características ya construidas. La función no prepara datos nuevos ni comprueba por sí sola su cobertura: antes deben aplicarse los pasos del notebook.
+**El árbol mejora la exactitud balanceada y reduce las falsas alarmas de diez a cuatro, pero omite 47 semanas con evento.** No es mejor en todas las medidas: su acierto total y detección son menores que los de alertar siempre. Sin conocer el costo de una omisión y de una falsa alarma, no puede afirmarse que ese intercambio sea conveniente para Flex ni que el modelo esté listo para uso operativo.
+
+El notebook incluye gráficas, revisión de errores por fecha, reglas del árbol y la función **`predecir_paro(...)`**, que devuelve 1 (alerta) o 0 (sin alerta). Recibe las seis características históricas de una semana ya preparada y validada. No construye datos nuevos ni comprueba por sí sola su cobertura: antes deben aplicarse los pasos del notebook. Una respuesta 0 no confirma que la máquina esté sana.
 
 ## Alcance y limitaciones
 
@@ -256,6 +266,6 @@ El notebook incluye gráficas, revisión por fecha y `emitir_alerta(...)`, que a
 - **Selección retrospectiva:** se revisan meses completos para aceptar ventanas. Un problema conocido al final del mes puede excluir una semana anterior, lo que puede introducir sesgo de selección aunque esos datos futuros no entren al modelo.
 - **Cobertura e identidad:** ausencia de registros no demuestra operación normal; los nombres de máquina se consideran estables sin una validación independiente de identidad física.
 - **Evaluación limitada:** hay solo diez casos negativos y seis fechas con ejemplos de prueba. Semanas de una misma máquina comparten historial; no son observaciones totalmente independientes.
-- **Uso de la prueba:** futuras modificaciones deben evaluarse con datos nuevos. Elegir cambios repetidamente según esta prueba impediría tratarla como evaluación independiente.
+- **Reutilización de la prueba:** estas fechas ya se habían examinado en un ejercicio previo. La selección entre árboles utiliza validación, pero la evaluación actual es adicional, no una prueba nueva e intacta. Se necesitan datos posteriores para confirmar el resultado; no se deben elegir cambios repitiendo pruebas sobre estas mismas fechas.
 
-La separación temporal y el uso de antecedentes protegen contra fugas directas de información, pero la evaluación depende de supuestos de disponibilidad y selección. **No equivale a una prueba en producción.** [Aspectos importantes](Downtime/Aspectos_importantes.qmd) explica estos controles y reservas con más detalle.
+La separación temporal y el uso de antecedentes protegen contra fugas directas de información, pero la evaluación depende de supuestos de disponibilidad y selección. **No equivale a una prueba en producción.** El notebook vigente explica la división, los controles y estas reservas, especialmente en las secciones 5, 6, 8 y 12.
