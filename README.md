@@ -1,28 +1,31 @@
 # Flex · TC3009C
 
-Análisis de registros de mantenimiento de Flex, con preparación reproducible de datos, análisis exploratorio (EDA) y dos ejercicios de modelado:
+Proyecto de análisis de registros de mantenimiento de Flex. Incluye preparación reproducible de datos, análisis exploratorio (EDA) y dos ejercicios:
 
-- **Mapeo Q–AB:** asignar una categoría de dispositivo a partir de las notas de cierre de un ticket.
-- **Downtime:** estimar la duración de un paro cuando comienza. Este ejercicio no predice cuándo ocurrirá la próxima falla.
+- **Mapeo de Q a AB:** asignar una categoría de dispositivo a partir del texto de cierre de un ticket.
+- **Predicción de paros técnicos:** anticipar si una máquina tendrá un nuevo paro técnico registrado durante los siguientes siete días, utilizando su historial disponible.
 
-Los notebooks incluyen el código, las decisiones de preparación, las gráficas y la interpretación de los resultados. Ambos ejercicios están implementados y evaluados; sus alcances y limitaciones se describen más abajo. También se incluye un preprocesamiento separado de los nuevos registros de operación de enero a octubre de 2026; todavía no se ha entrenado un modelo con esa nueva base.
+Los dos ejercicios están implementados y evaluados. El mapeo mejora la referencia básica, aunque necesita revisión humana. La predicción de paros permite evaluar el objetivo con los datos disponibles, pero **no demostró una mejora frente a alertar siempre**. Implementar el procedimiento no significa haber logrado una herramienta confiable para uso operativo ni predecir la fecha exacta de una falla.
 
-**Acceso restringido:** este repositorio es privado porque contiene información del proyecto. Su enlace no concede acceso. Los datos, los notebooks con salidas y los entregables deben compartirse únicamente con personas autorizadas.
+El código, las decisiones, las tablas, las gráficas y sus interpretaciones se consultan en los notebooks. No se exportan archivos auxiliares de resultados.
 
-## Organización del repositorio
+## Organización y privacidad
+
+**Este repositorio es privado y debe compartirse únicamente con personas autorizadas.** Los originales y las bases generadas se conservan localmente por privacidad y confidencialidad. Limpiar datos no elimina su carácter sensible; los notebooks con salidas y los entregables también requieren acceso restringido.
+
+La única base Excel versionada es **`Datos/Datos_Limpios.xlsx`**, referencia del primer EDA. `Preprocesamiento/equivalencias.csv` es un catálogo necesario para reconstruir esa preparación. Las demás bases se generan desde los originales y no aparecen al clonar el repositorio.
 
 | Carpeta | Contenido |
 | --- | --- |
+| `Originales/` | Los dos archivos iniciales, solo locales. |
+| `Datos/` | Base manual del EDA, originales mensuales locales y bases generadas localmente. |
+| `Preprocesamiento/` | Integración de los originales, reproducción de la preparación del EDA y preparación de los registros mensuales. |
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
-| `Datos/` | Contiene `Datos_Limpios.xlsx`, la única base Excel versionada. Las bases generadas y los originales mensuales se guardan aquí solo de forma local. |
-| [Preprocesamiento](Preprocesamiento/Preprocesamiento.ipynb) | Preparación de los dos originales iniciales, reproducción del EDA y preparación independiente de operación. |
-| [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Clasificación de notas de cierre y explicación de sus resultados. |
-| [Downtime](Downtime/Downtime.ipynb) | Estimación de duración de paros y comparación con una referencia sencilla. |
-| `Entregables/` | Documentos de análisis y reporte del mapeo. |
+| [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
+| [Downtime](Downtime/Predicción_fallas.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
+| `Entregables/` | Documentos del análisis y reporte del mapeo. |
 
-## Datos de entrada y confidencialidad
-
-**Los originales y las bases generadas se manejan localmente por privacidad y confidencialidad. La única base Excel incluida en el repositorio privado es `Datos/Datos_Limpios.xlsx`, como referencia del primer EDA.** Limpiar o transformar un archivo no elimina su información sensible. Los archivos excluidos no se descargan al clonar el repositorio: una persona autorizada debe obtener los originales por el medio acordado con el equipo y ejecutar los notebooks para generar las salidas.
+## Datos originales
 
 La primera entrega de Flex contiene:
 
@@ -33,17 +36,17 @@ La segunda entrega contiene diez archivos mensuales de enero a octubre de 2026. 
 
 Un ticket y un paro son registros distintos: puede haber paros sin ticket y varios eventos relacionados con el mismo ticket. El tiempo que un ticket permanece abierto no equivale necesariamente a la duración del paro. Los nombres de las hojas y la fecha de exportación no garantizan el período observado; se utilizan las fechas de los registros.
 
-### Estructura local y nombres exactos
+### Carpetas y nombres exactos
 
-Crear las carpetas que no existan después de clonar. Conservar los nombres, espacios, extensiones y acentos que se muestran. Los archivos marcados como generados aparecen al ejecutar su notebook; no deben prepararse manualmente ni copiarse a otras carpetas.
+Una persona autorizada debe obtener los originales por el medio acordado con el equipo. Crear las carpetas faltantes y conservar los nombres, espacios, extensiones y acentos. Esta estructura muestra los archivos necesarios para los procesos documentados:
 
 ```text
 flex_reto/
-├── Originales/                               # Local, excluida de Git
+├── Originales/                               # Solo local
 │   ├── Resumen Downtime Current.xlsx
 │   └── Clasificacion de Tickets 2021.xlsm
 ├── Datos/
-│   ├── Datos2Flex/                           # Originales mensuales locales
+│   ├── Datos2Flex/                           # Diez originales, solo locales
 │   │   ├── Stop Machine By Line Mes Enero.xlsx
 │   │   ├── Stop Machine By Line Mes Febrero.xlsx
 │   │   ├── Stop Machine By Line Mes Marzo.xlsx
@@ -54,139 +57,123 @@ flex_reto/
 │   │   ├── Stop Machine By Line Mes Agosto.xlsx
 │   │   ├── Stop Machine By Line Mes Septiembre.xlsx
 │   │   └── Stop Machine By Line Mes Octubre.xlsx
-│   ├── Datos_Limpios.xlsx                    # Base manual versionada para el EDA
-│   ├── datos_preprocesados.xlsx              # Reconstrucción local de Datos_Limpios
-│   ├── datos_preparados.xlsx                 # Generado localmente para Downtime
-│   └── datos_operación.xlsx                  # Generado: Eventos y Mensual
+│   ├── Datos_Limpios.xlsx                    # Única base Excel versionada
+│   ├── datos_preprocesados.xlsx              # Reconstrucción local del EDA
+│   ├── datos_preparados.xlsx                 # Integración local de paros y tickets
+│   └── datos_operación.xlsx                  # Base local para predicción de paros
 ├── Preprocesamiento/
 │   ├── preprocesamiento_eda.ipynb
 │   ├── Preprocesamiento.ipynb
 │   ├── Preprocesamiento_operación.ipynb
-│   ├── equivalencias.csv                     # Catálogo versionado, necesario para EDA
+│   ├── equivalencias.csv
 │   └── requirements.txt
 ├── EDA/
 │   └── EDA_Flex.ipynb
 ├── Mapeo/
-│   └── Mapeo_Q_AB.ipynb
+│   ├── Mapeo_Q_AB.ipynb
+│   └── explicación_mapeo.qmd
 └── Downtime/
-    ├── Downtime.ipynb
+    ├── Predicción_fallas.ipynb
+    ├── Aspectos_importantes.qmd
     └── requirements.txt
 ```
 
-### Qué archivo corresponde a cada proceso
+### Relación entre entradas y salidas
 
-| Proceso | Entrada | Resultado y uso |
+| Proceso | Entrada | Salida y uso |
 | --- | --- | --- |
-| EDA original | `Datos/Datos_Limpios.xlsx`, preparado manualmente e incluido en el repositorio privado. | `EDA/EDA_Flex.ipynb` analiza esa base. |
-| Reproducción de la preparación del EDA | Los dos originales iniciales y `Preprocesamiento/equivalencias.csv`. | `preprocesamiento_eda.ipynb` genera localmente `Datos/datos_preprocesados.xlsx` para reproducir y comparar la base manual. |
-| Preparación posterior a la sesión | Los dos originales iniciales. | `Preprocesamiento.ipynb` genera localmente `Datos/datos_preparados.xlsx`; su hoja `Paros` alimenta el primer notebook de Downtime. |
-| Mapeo Q–AB | `Originales/Clasificacion de Tickets 2021.xlsm`, hoja `Data`. | `Mapeo_Q_AB.ipynb` prepara sus propios textos y categorías; no usa `datos_preparados.xlsx` ni `datos_preprocesados.xlsx`. |
-| Nueva operación | Los diez originales mensuales en `Datos/Datos2Flex/`. | `Preprocesamiento_operación.ipynb` genera localmente `Datos/datos_operación.xlsx`, separado del primer modelo de Downtime. |
+| EDA inicial | `Datos/Datos_Limpios.xlsx`. | Análisis dentro de `EDA_Flex.ipynb`. |
+| Reproducción de la preparación del EDA | Los dos originales iniciales y `equivalencias.csv`. | `preprocesamiento_eda.ipynb` genera `Datos/datos_preprocesados.xlsx` y compara la reconstrucción con la base manual. |
+| Integración de paros y tickets | Los dos originales iniciales. | `Preprocesamiento.ipynb` genera `Datos/datos_preparados.xlsx`. Es una integración independiente; no se requiere para el mapeo ni para la predicción semanal. |
+| Mapeo Q–AB | `Clasificacion de Tickets 2021.xlsm`, hoja `Data`. | `Mapeo_Q_AB.ipynb` prepara los textos, entrena y evalúa dentro del notebook. |
+| Preparación de operación | Los diez originales de `Datos/Datos2Flex/`. | `Preprocesamiento_operación.ipynb` genera `Datos/datos_operación.xlsx`, hojas `Eventos` y `Mensual`. |
+| Predicción de paros | `Datos/datos_operación.xlsx`. | `Predicción_fallas.ipynb` construye características y etiquetas semanales, compara métodos y presenta los resultados. |
 
-**Sí se reproduce la base del EDA.** `datos_preprocesados.xlsx` es el resultado de esa reproducción. La ejecución documentada dio **cero diferencias en los campos comprobados** contra `Datos_Limpios.xlsx`. La comprobación incluye las tablas de eventos, atributos y claves indicados en el notebook; los resúmenes se recalculan y verifican. No se afirma igualdad binaria de ambos Excel ni igualdad con valores de fórmulas que la referencia no tenía guardados.
+**Todos los Excel generados permanecen locales**, incluidos los de reproducción del EDA, integración y operación. Mapeo y predicción preparan sus datos de modelado en memoria: no exportan CSV, copias de Excel ni modelos guardados. No es necesario copiar datos a las carpetas de los notebooks.
 
-**`equivalencias.csv` sí es necesario:** contiene 832 correspondencias de nombres y categorías para reproducir las decisiones manuales del primer EDA. Se conserva como entrada versionada del preprocesamiento del EDA. No es un reporte sobrante ni se utiliza en el mapeo Q–AB o en `Preprocesamiento.ipynb`.
-
-`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, `Datos/datos_preprocesados.xlsx`, `Datos/datos_preparados.xlsx`, `Datos/datos_operación.xlsx` y `Preprocesamiento/reportes/`. `Datos_Limpios.xlsx` es la única base Excel que se conserva versionada. El repositorio y sus contenidos siguen siendo de acceso restringido; quitar archivos de la versión actual no elimina sus copias históricas.
+`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, las tres bases generadas y la ruta auxiliar `Preprocesamiento/reportes/`. Ningún proceso necesita generar esa carpeta de reportes. Quitar un archivo de la versión actual no elimina sus copias históricas de Git.
 
 ## Cómo reproducir el trabajo
 
-### 1. Preparar los archivos y el entorno
+### 1. Preparar el entorno
 
-Clonar con una cuenta autorizada, colocar los originales según la estructura anterior y usar Python 3.12 con Jupyter, o VS Code con las extensiones Python y Jupyter. No abrir y volver a guardar los originales para cambiar su formato: el preprocesamiento utiliza sus hojas y, en el archivo de tickets, la caché histórica disponible.
+Clonar el repositorio con una cuenta autorizada y colocar los originales según la estructura anterior. No abrir y guardar de nuevo los originales para cambiar su formato: la preparación utiliza sus hojas y, en el archivo de tickets, la caché histórica disponible.
 
-Desde la raíz de `flex_reto`, crear un entorno e instalar las dependencias:
+Usar **Python 3.12** y VS Code con las extensiones Python y Jupyter, o un entorno Jupyter ya instalado. Desde la raíz de `flex_reto`:
 
 ```bash
 python -m venv .venv
 ```
 
-Activarlo en macOS/Linux con `source .venv/bin/activate`; en Windows PowerShell, con `.venv\Scripts\Activate.ps1`. Después ejecutar:
+Activar el entorno:
+
+```bash
+# macOS / Linux
+source .venv/bin/activate
+```
+
+En Windows PowerShell usar `.venv\Scripts\Activate.ps1`. Después instalar las dependencias:
 
 ```bash
 python -m pip install -r Preprocesamiento/requirements.txt -r Downtime/requirements.txt
 ```
 
-Estas dependencias cubren el preprocesamiento, el EDA y los dos modelos. En el editor, seleccionar el intérprete de `.venv` como kernel. No añadir el entorno virtual al control de versiones.
+Seleccionar el intérprete de `.venv` como kernel de los notebooks. Si se utiliza JupyterLab en lugar de VS Code, instalarlo con `python -m pip install jupyterlab`. Mantener el entorno virtual fuera de los commits.
 
-### 2. Ejecutar los notebooks
+### 2. Ejecutar cada proceso
 
-Reiniciar el kernel y ejecutar todas las celdas en orden. La carpeta de trabajo del kernel determina cómo se resuelven las rutas; abrir el archivo por sí solo no garantiza que esa carpeta sea la correcta.
+Reiniciar el kernel y ejecutar todas las celdas en orden. Las rutas relativas dependen de la **carpeta de trabajo del kernel**, no solo de dónde está guardado el notebook. La tabla indica desde dónde ejecutar cada archivo.
 
-| Proceso | Entrada | Ejecución |
+| Objetivo | Orden de ejecución | Carpeta de trabajo |
 | --- | --- | --- |
-| Preprocesamiento actual | Los dos originales en `Originales/`. | Ejecutar [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) desde la raíz o desde `Preprocesamiento/`. |
-| Mapeo Q–AB | El archivo original de tickets. | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb) desde la raíz o desde `Mapeo/`. Es independiente del preprocesamiento. |
-| Downtime actual | `Datos/datos_preparados.xlsx`, hoja `Paros`. | Ejecutar primero `Preprocesamiento.ipynb` y después [Downtime.ipynb](Downtime/Downtime.ipynb) con `Downtime/` como carpeta de trabajo. |
-| Nueva preparación de operación | Los diez archivos en `Datos/Datos2Flex/`. | Ejecutar [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb) con `Preprocesamiento/` como carpeta de trabajo. Genera `Datos/datos_operación.xlsx`; no requiere ejecutar los otros preprocesamientos. |
+| **Predecir paros técnicos** | Primero [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb); después [Predicción_fallas.ipynb](Downtime/Predicción_fallas.ipynb). | `Preprocesamiento/` para el primero; `Downtime/` para el segundo. |
+| **Mapear Q a AB** | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb); no necesita otro preprocesamiento. | Raíz del repositorio o `Mapeo/`. |
+| **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con la base manual incluida. | `EDA/`. |
+| **Reproducir la base del EDA** | Ejecutar [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) y revisar sus comparaciones. | Raíz del repositorio o `Preprocesamiento/`. |
+| **Integrar los dos originales iniciales** | Ejecutar [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). | Raíz del repositorio o `Preprocesamiento/`. |
 
-La comparación de nombres con `datos_preparados.xlsx` dentro del nuevo preprocesamiento de operación es opcional: si ese archivo no existe, se omite sin impedir la generación de la nueva base. Los distintos procesos son independientes, salvo la dependencia explícita de Downtime respecto a `Preprocesamiento.ipynb`.
+Para predicción, el flujo completo es:
 
-Downtime lee directamente el archivo preparado mediante una ruta relativa; no requiere copiarlo a otra carpeta. Si el kernel utiliza otra carpeta de trabajo, ajustar la ruta en `pd.read_excel`.
+```text
+Datos/Datos2Flex/ (diez originales)
+    → Preprocesamiento/Preprocesamiento_operación.ipynb
+    → Datos/datos_operación.xlsx (local)
+    → Downtime/Predicción_fallas.ipynb
+    → resultados y gráficas dentro del notebook
+```
 
-### 3. Reproducir el EDA inicial, si se requiere
+La comparación de nombres con `datos_preparados.xlsx` en el preprocesamiento de operación es opcional. Si ese archivo no existe, se omite sin impedir la preparación ni la predicción. No incorpora atributos de tickets al modelo.
 
-1. Ejecutar [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) desde la raíz o desde `Preprocesamiento/`. Utiliza los originales y `Preprocesamiento/equivalencias.csv`; genera `Datos/datos_preprocesados.xlsx` y compara la reconstrucción con `Datos/Datos_Limpios.xlsx` cuando esta referencia está disponible. Revisar las diferencias y los controles que muestra el notebook.
-2. Abrir [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con `EDA/` como carpeta de trabajo. La variable `DATA_PATH` apunta a `"../Datos/Datos_Limpios.xlsx"` para repetir el análisis de la base manual incluida. Cambiarla a `"../Datos/datos_preprocesados.xlsx"` solo si se desea analizar la reconstrucción local.
-3. Reiniciar el kernel y ejecutar todas las celdas. La reconstrucción y la base manual se comparan en su notebook; no se debe asumir que son idénticas sin revisar esa comparación.
+Para analizar la reconstrucción del EDA, cambiar `DATA_PATH` en `EDA_Flex.ipynb` de `"../Datos/Datos_Limpios.xlsx"` a `"../Datos/datos_preprocesados.xlsx"`. El valor predeterminado conserva la base del análisis inicial.
 
-### 4. Archivos generados y uso posterior
+### 3. Verificar y consultar los resultados
 
-Todas las salidas siguientes se generan **localmente**. No deben añadirse a commits ni subirse al repositorio por privacidad y confidencialidad.
+- La preparación de operación debe guardar y volver a leer un único Excel con **87,520 filas en `Eventos` y 990 en `Mensual`**, para las fuentes documentadas.
+- La predicción debe completar sus **10 celdas de código**, tablas y gráficas. La separación documentada contiene **507 ejemplos de entrenamiento, 216 de validación y 187 de prueba**.
+- Mapeo debe completar su evaluación con **3,793 ejemplos de entrenamiento y 949 de prueba**. Su sección 11 explica cómo consultar las tablas completas en memoria, sin exportarlas.
+- La reproducción del EDA muestra las diferencias contra la base manual. Revisar los controles antes de dar por equivalentes las bases.
 
-| Etapa | Quién prepara los datos | Salida y uso |
-| --- | --- | --- |
-| Reproducción del EDA | `preprocesamiento_eda.ipynb` | `Datos/datos_preprocesados.xlsx`. La única salida externa de esta etapa; comparaciones, controles y trazabilidad se consultan dentro del notebook. |
-| Preparación para Downtime actual | `Preprocesamiento.ipynb` | `Datos/datos_preparados.xlsx`. Downtime lee su hoja `Paros` directamente. |
-| Mapeo | `Mapeo_Q_AB.ipynb` | Limpia los textos y prepara entrenamiento/evaluación en memoria desde el original. Conserva evaluación, métricas y sugerencias dentro del notebook; no exporta CSV ni genera archivos de resultados. |
-| Downtime actual | `Downtime.ipynb` | Prepara características y particiones en memoria. Tablas, resultados y gráficas se muestran en el notebook; no exporta una nueva base ni archivos de resultados. |
-| Nueva operación | `Preprocesamiento_operación.ipynb` | `Datos/datos_operación.xlsx`, un único libro con hojas `Eventos` y `Mensual`. No genera CSV. Esta base todavía no alimenta el modelo de `Downtime.ipynb`. |
+Los notebooks de preprocesamiento vuelven a escribir sus Excel locales. Los de análisis y modelado reconstruyen sus tablas en memoria y guardan las salidas visibles en el `.ipynb` al guardar el notebook. Las cifras de este README corresponden a las fuentes y ejecuciones documentadas: si cambian los datos, revisar también las interpretaciones. No añadir originales ni bases generadas a commits.
 
-El mapeo muestra sus métricas y gráficas en el notebook. Su sección 11 explica cómo consultar las tablas de evaluación, comparación, métricas por categoría, validación, textos contradictorios, sugerencias y configuración. Las tablas completas se reconstruyen en memoria al ejecutar las celdas; las salidas visibles quedan guardadas en el `.ipynb`. No se generan CSV ni una carpeta de reportes. Las sugerencias no reemplazan las etiquetas originales.
+## Preparación de los datos
 
-Para repetir una ejecución, reiniciar el kernel y ejecutar todas las celdas con las mismas fuentes. Los notebooks de preprocesamiento vuelven a escribir sus Excel en esas rutas; los de mapeo y Downtime actualizan sus resultados dentro del notebook. No hace falta mover datos a `EDA/`, `Mapeo/` o `Downtime/`.
+### Primer EDA e integración de los originales
 
-### 5. Comprobar la ejecución
+El [EDA inicial](EDA/EDA_Flex.ipynb) se realizó con una base que integramos manualmente a partir de los dos originales. [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) documenta y reproduce esa preparación para que pueda revisarse el origen del análisis.
 
-El preprocesamiento actual debe generar las cinco hojas descritas abajo y terminar sus comprobaciones de lectura del Excel. Mapeo y Downtime deben completar sus tablas y gráficas sin errores. Los conteos y resultados de este README permiten contrastar la ejecución con los archivos utilizados en el proyecto. El nuevo preprocesamiento de operación debe generar las hojas `Eventos` y `Mensual` y completar su verificación de lectura. No sustituir interpretaciones antiguas por resultados nuevos sin revisarlas.
+**Sí se reproduce la base del EDA.** `datos_preprocesados.xlsx` es el resultado de esa reproducción. La ejecución documentada dio **cero diferencias en los campos comprobados** contra `Datos_Limpios.xlsx`. La comprobación incluye las tablas de eventos, atributos y claves indicados en el notebook; los resúmenes se recalculan y verifican. No se afirma igualdad binaria de ambos Excel ni igualdad con valores de fórmulas que la referencia no tenía guardados.
 
-## Preparación e integración de datos
+**`equivalencias.csv` sí es necesario:** contiene 832 correspondencias de nombres y categorías para reproducir las decisiones manuales del primer EDA. Se conserva como entrada versionada del preprocesamiento del EDA. No es un reporte sobrante ni se utiliza en el mapeo Q–AB o en `Preprocesamiento.ipynb`.
 
-[Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) parte de los originales, sin depender de la base manual del EDA. Limpia formatos y ausencias, convierte fechas y duraciones, y vincula paros con tickets sin multiplicar filas. Conserva referencias al origen y señala repeticiones, clasificaciones contradictorias y cruces dudosos.
+[Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb) realiza una integración independiente: limpia formatos, convierte fechas y duraciones y relaciona paros con tickets sin multiplicar filas. Conserva faltantes, procedencia y señales de revisión, sin eliminar automáticamente eventos por durar cero o más de 24 horas. Su Excel local contiene `Paros` (10,167 registros), `Tickets` (11,146), `Historico` (14,028), `Incidencias` y `Fuentes`. Estos conteos representan registros, no necesariamente fallas distintas.
 
-No elimina un evento solo por compartir horario, durar cero o superar 24 horas, ni completa categorías mediante suposiciones. La vinculación implementada sirve para preparar los registros utilizados en el análisis.
+### Registros mensuales de operación
 
-La salida local es **`Datos/datos_preparados.xlsx`**:
+[Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb) reúne los diez archivos de enero a octubre de 2026. Conserva los campos originales, archivo y fila de procedencia; aparta 229 filas sin evento y prepara **87,520 registros para 99 nombres de máquina**. El resumen tiene **990 combinaciones máquina-mes**.
 
-| Hoja | Contenido de la ejecución documentada |
-| --- | --- |
-| `Paros` | 10,167 registros con duraciones, vínculos y señales de revisión. |
-| `Tickets` | 11,146 registros; pueden conservarse varias versiones de un identificador. |
-| `Historico` | 14,028 registros de 2020, 2021 y 2023, con su procedencia. |
-| `Incidencias` | Referencias a registros apartados o que requieren revisión. |
-| `Fuentes` | Información para identificar los archivos de entrada y el entorno utilizado. |
+Se señalan fechas inválidas, solapamientos, posibles recortes mensuales e inconsistencias de `Uptime`. Los valores problemáticos no se reemplazan silenciosamente por cero. `Uptime` describe un intervalo posterior al paro de su fila y presenta anomalías; **no se utiliza como característica de la predicción**. Tampoco se interpreta automáticamente un intervalo sin paro como producción efectiva.
 
-Los registros recientes abarcan de enero de 2025 a agosto de 2026. Estos conteos describen registros, no necesariamente fallas distintas. El notebook comprueba los cálculos y la conservación de información, y vuelve a leer el Excel exportado para verificar sus valores. El archivo `Datos/datos_preparados.xlsx` está excluido de Git. No se guarda una segunda copia en `Preprocesamiento/reportes/`. Ninguna etapa necesita crear esa carpeta; su regla de exclusión se conserva para evitar añadir archivos auxiliares de ejecuciones anteriores.
-
-## Primer EDA y reproducibilidad
-
-El [EDA inicial](EDA/EDA_Flex.ipynb) se realizó con `Datos/Datos_Limpios.xlsx`, que integramos y modificamos manualmente a partir de los originales. Conservamos [preprocesamiento_eda.ipynb](Preprocesamiento/preprocesamiento_eda.ipynb) para documentar y reproducir esa preparación, de modo que pueda revisarse cómo se obtuvieron los datos de aquel análisis. Su uso de `equivalencias.csv` se explica dentro del notebook.
-
-Esta reproducción es independiente del preprocesamiento actual y no es un paso previo para ejecutar Downtime o el mapeo. Aunque sus nombres se parecen, las bases tienen usos distintos:
-
-| Archivo | Uso |
-| --- | --- |
-| `Datos/Datos_Limpios.xlsx` | Base manual del primer EDA, incluida en el repositorio privado. |
-| `Datos/datos_preprocesados.xlsx` | Reconstrucción local de la base manual del primer EDA; no se versiona. |
-| `Datos/datos_preparados.xlsx` | Preparación actual desde los originales; la hoja `Paros` es la entrada de Downtime. |
-
-Mapeo lee directamente el archivo original de tickets; no utiliza ninguna de estas tres bases como entrada.
-
-## Nueva preparación de operación
-
-[Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb) reúne los diez originales mensuales y conserva su procedencia. La ejecución documentada prepara **87,520 registros de paro** y un resumen de **990 filas máquina-mes**, correspondientes a 99 nombres durante diez meses. Aparta filas sin evento y señala duraciones inválidas, posibles recortes mensuales y problemas de `Uptime`, sin reemplazarlos silenciosamente por cero.
-
-La hoja `Eventos` conserva el detalle para construir un futuro ejercicio de predicción; `Mensual` resume el historial. Los intervalos sin paro registrado no se interpretan automáticamente como producción efectiva. Antes de entrenar hay que fijar la definición de falla, la cobertura y el horizonte de predicción. Los resultados del Downtime actual que aparecen abajo corresponden a la base anterior y no a estos nuevos datos.
+El archivo preparado conserva detalle y controles. La unión de tramos en episodios, las ventanas semanales, las características y la etiqueta final se construyen después, dentro del notebook de predicción.
 
 ## Mapeo de Q a AB
 
@@ -211,30 +198,64 @@ El ejercicio está implementado y evaluado. F1 combina qué tan correctas son la
 
 La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medidas con ejemplos. El [reporte del mapeo](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf) presenta el procesamiento, el algoritmo y sus resultados. El notebook conserva las tablas de detalle y sugerencias en memoria, con instrucciones para consultarlas, sin exportar archivos adicionales. No sobrescribe AB ni utiliza automáticamente sus propias sugerencias como etiquetas verificadas.
 
-## Estimación de duración de paros
+## Predicción de paros técnicos
 
-[Downtime.ipynb](Downtime/Downtime.ipynb) utiliza los **10,167 paros** de la base preparada. Convierte la duración de horas a minutos para facilitar la interpretación, conservando los valores originales y los paros largos.
+[Predicción_fallas.ipynb](Downtime/Predicción_fallas.ipynb) responde: **al inicio de una semana, ¿se registrará un nuevo paro técnico de esta máquina durante los siguientes siete días?** Se emite una predicción cada lunes a las 00:00 para máquinas sin un paro en curso y con cobertura evaluable.
 
-Compara una referencia que siempre estima la **mediana del pasado** con árboles de decisión pequeños. Las entradas candidatas son hora, día de semana y mes del inicio, además de celda, tipo de equipo, marca y modelo. También prueba árboles de solo calendario. No utiliza fecha de fin, notas de cierre, diagnósticos ni duración como entradas.
+Siete días es una decisión del equipo para explorar un margen de planificación semanal; no es un plazo validado por Flex ni garantiza avisar con siete días de anticipación. Se predice la presencia de un evento en esa ventana, no su fecha u hora exactas.
 
-La separación es por fecha: **7,239 registros para entrenamiento, 1,409 para validación y 1,518 para prueba**. Un registro que cruza un límite se aparta de esos conjuntos. Se elige el modelo con validación y después se reajusta con **8,648 registros anteriores** al período de prueba, cuyas duraciones ya eran conocidas. No se eligen parámetros usando los resultados de prueba.
+### Definición y características
 
-El árbol seleccionado tiene profundidad 2. Resultados en los 1,518 paros de prueba:
+La etiqueta utiliza cinco motivos originales: falla de equipo, falla de equipo por automatización, mantenimiento correctivo y fallas de mantenimiento o automatización durante un cambio de modelo. Es una definición operativa explícita, no un diagnóstico independiente de todas las fallas físicas.
 
-| Método | Error absoluto promedio (MAE) |
-| --- | --- |
-| Mediana del pasado | 48.83 minutos |
-| Árbol de decisión | 48.45 minutos |
+El notebook une tramos consecutivos para evitar contar una continuación como un nuevo paro. Toma el primer motivo del episodio y señala inicios inciertos en límites mensuales. Excluye ventanas que dependen de meses con cronología inválida o de una máquina ya detenida.
 
-La reducción del error es de **0.78%**, aproximadamente 23 segundos de diferencia en el MAE. Es una mejora pequeña y no demuestra una ventaja estable. En los 49 paros de más de cuatro horas, el árbol subestima la duración y su error promedio es de **10.55 horas**. La referencia sigue siendo competitiva; los resultados no justifican usar estas estimaciones como plazos confiables de reparación.
+Cada ejemplo utiliza **28 días anteriores** y seis características de episodios ya terminados:
 
-El notebook incluye las reglas del árbol, gráficas, revisión de errores y la función `estimar_duracion(...)`. Todas sus salidas se presentan dentro del `.ipynb`, sin generar archivos de resultados externos.
+- Cantidad de paros totales en los últimos 7 y 28 días.
+- Cantidad de paros técnicos en los últimos 7 y 28 días.
+- Horas de paro dentro del historial de 28 días.
+- Días desde un inicio técnico reciente; 29 indica que no hubo uno en ese historial.
 
-## Alcance de los resultados
+No se usan nombres de máquina como predictores, motivos futuros, totales del mes corriente ni información del evento que se intenta anticipar. La ausencia de un evento registrado no equivale a confirmar que una máquina estaba sana.
 
-- **Duración y próxima falla son objetivos distintos.** El ejercicio de downtime estima cuánto durará un paro ya iniciado; no anticipa cuándo fallará una máquina.
-- **La cobertura es de eventos registrados.** Un período sin tickets no demuestra operación normal. No se calculan disponibilidad ni tasas de falla por hora operativa a partir de esa ausencia.
-- **Las características del equipo se usan bajo una suposición de disponibilidad al inicio.** El archivo no demuestra cuándo se capturaron y celda más tipo no confirma la identidad física de una máquina.
-- **Las evaluaciones son iniciales.** Las mejoras futuras deben comprobarse con datos nuevos; consultar repetidamente la misma prueba para elegir cambios reduce su valor como evaluación independiente.
+### División temporal y selección
 
-Las cifras corresponden a los archivos y ejecuciones documentados. Si se actualizan los datos o el código, deben revisarse también las salidas y sus interpretaciones.
+| Etapa | Período reservado de 2026 | Ejemplos |
+| --- | --- | --- |
+| Entrenamiento | Febrero–junio | 507 |
+| Validación | Julio–agosto | 216 |
+| Prueba | Septiembre–octubre | 187 |
+
+La división es por fechas, no al azar. Se apartan **74 ejemplos** cuyas etiquetas no estarían disponibles al comenzar la siguiente etapa. Validación sirve para seleccionar el método y prueba para evaluarlo después de esa selección. Las mismas máquinas pueden aparecer en períodos distintos: se evalúan fechas futuras de máquinas con historial, no equipos nuevos.
+
+Se comparan seis árboles de clasificación pequeños (profundidades 2, 3 y 4, con y sin pesos equilibrados; mínimo 30 ejemplos por hoja) y dos referencias: responder siempre la clase mayoritaria y alertar si hubo un inicio técnico en los siete días anteriores.
+
+La elección usa **exactitud balanceada**, que promedia el acierto en semanas con evento y sin evento. Así no se premia únicamente acertar la clase más frecuente. La regla **“repetir semana anterior”** obtuvo 0.599 en validación, frente a 0.589 del mejor árbol, y fue la seleccionada. Los árboles sí se entrenaron y compararon; no se impuso uno como solución final.
+
+Antes de prueba hay 756 ejemplos con etiquetas disponibles para un reajuste con el pasado. La regla seleccionada es fija y no aprende nuevos parámetros; ese historial sí permite actualizar la referencia mayoritaria.
+
+### Resultados de prueba
+
+La prueba contiene **177 semanas con evento y diez sin evento**. Esa diferencia hace que un porcentaje de aciertos alto pueda alcanzarse alertando siempre.
+
+| Método | Aciertos | Exactitud balanceada | Detección de semanas con evento |
+| --- | --- | --- | --- |
+| Alertar siempre (referencia mayoritaria) | 94.7% | 0.500 | 100% |
+| Repetir semana anterior (seleccionado en validación) | 92.5% | 0.489 | 97.7% |
+
+El método seleccionado produjo **173 alertas acertadas, diez falsas alarmas y cuatro omisiones**. No identificó correctamente ninguna de las diez semanas sin evento. Su precisión de alertas fue 94.5% y su F1, 0.961; esos valores altos reflejan en buena medida lo frecuente que es el evento y no demuestran utilidad para priorizar revisiones.
+
+**No se obtuvo una mejora sobre alertar siempre.** La implementación permite estudiar y evaluar el problema de forma reproducible, pero sus resultados no justifican usarla como sistema confiable de alerta. No se cambió el método después de observar prueba.
+
+El notebook incluye gráficas, revisión por fecha y `emitir_alerta(...)`, que aplica la regla seleccionada a características ya construidas. La función no prepara datos nuevos ni comprueba por sí sola su cobertura: antes deben aplicarse los pasos del notebook.
+
+## Alcance y limitaciones
+
+- **Disponibilidad de información:** se supone que las fechas y motivos de episodios cerrados ya estaban disponibles al predecir; no hay un historial de captura que lo demuestre.
+- **Selección retrospectiva:** se revisan meses completos para aceptar ventanas. Un problema conocido al final del mes puede excluir una semana anterior, lo que puede introducir sesgo de selección aunque esos datos futuros no entren al modelo.
+- **Cobertura e identidad:** ausencia de registros no demuestra operación normal; los nombres de máquina se consideran estables sin una validación independiente de identidad física.
+- **Evaluación limitada:** hay solo diez casos negativos y seis fechas con ejemplos de prueba. Semanas de una misma máquina comparten historial; no son observaciones totalmente independientes.
+- **Uso de la prueba:** futuras modificaciones deben evaluarse con datos nuevos. Elegir cambios repetidamente según esta prueba impediría tratarla como evaluación independiente.
+
+La separación temporal y el uso de antecedentes protegen contra fugas directas de información, pero la evaluación depende de supuestos de disponibilidad y selección. **No equivale a una prueba en producción.** [Aspectos importantes](Downtime/Aspectos_importantes.qmd) explica estos controles y reservas con más detalle.
