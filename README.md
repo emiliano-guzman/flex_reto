@@ -11,9 +11,9 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 
 ## Organización y privacidad
 
-**Este repositorio es privado y debe compartirse únicamente con personas autorizadas.** Los originales y las bases generadas se conservan localmente por privacidad y confidencialidad. Limpiar datos no elimina su carácter sensible; los notebooks con salidas y los entregables también requieren acceso restringido.
+**Los archivos de datos no se incluyen en la versión actual del repositorio por privacidad y confidencialidad.** Cada persona debe obtener los archivos mediante un canal autorizado y guardarlos en las carpetas correspondientes de su propia máquina. Los notebooks leen esos archivos locales; clonar el repositorio no descarga los datos. Limpiar datos no elimina su carácter sensible; también deben revisarse las salidas y los entregables antes de compartirlos.
 
-**`Datos/Datos_Limpios.xlsx`**, entrada del primer EDA, se conserva solo localmente. Una persona autorizada debe obtenerla del equipo y colocarla en `Datos/`; no se incluye al clonar. Las demás bases también permanecen locales y se generan desde los originales.
+**`Datos/Datos_Limpios.xlsx`**, entrada del primer EDA, se conserva solo localmente. Una persona autorizada debe obtenerla del equipo y colocarla en `Datos/`; no se incluye al clonar. Los dos originales iniciales y los diez reportes mensuales también deben aportarse localmente. Los archivos `datos_preparados.xlsx` y `datos_operación.xlsx` se generan al ejecutar sus respectivos preprocesamientos.
 
 | Carpeta | Contenido |
 | --- | --- |
@@ -23,7 +23,7 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
 | [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
 | [Downtime](Downtime/Predicción_paros_árbol.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
-| `Entregables/` | Documentos del análisis y reporte del mapeo. |
+| `Entregables/` | Reporte del mapeo. |
 
 ## Datos originales
 
@@ -78,21 +78,23 @@ flex_reto/
 
 | Proceso | Entrada | Salida y uso |
 | --- | --- | --- |
-| EDA inicial | `Datos/Datos_Limpios.xlsx`. | Análisis dentro de `EDA_Flex.ipynb`. |
-| Integración de paros y tickets | Los dos originales iniciales. | `Preprocesamiento.ipynb` genera `Datos/datos_preparados.xlsx`. Es una integración independiente; no se requiere para el mapeo ni para la predicción semanal. |
-| Mapeo Q–AB | `Clasificacion de Tickets 2021.xlsm`, hoja `Data`. | `Mapeo_Q_AB.ipynb` prepara los textos, entrena y evalúa dentro del notebook. |
+| EDA inicial | `Datos/Datos_Limpios.xlsx`, hojas `Tickets_2025_2026`, `Downtime_2025_2026` y `Assets`. | Análisis dentro de `EDA_Flex.ipynb`. |
+| Integración de paros y tickets | `Originales/Resumen Downtime Current.xlsx` y `Originales/Clasificacion de Tickets 2021.xlsm`. | `Preprocesamiento.ipynb` genera `Datos/datos_preparados.xlsx`, hojas `Paros`, `Tickets`, `Historico`, `Incidencias` y `Fuentes`. Es una integración independiente; no se requiere para el mapeo ni para la predicción semanal. |
+| Mapeo Q–AB | `Originales/Clasificacion de Tickets 2021.xlsm`, hoja `Data`, columnas Q y AB. | `Mapeo_Q_AB.ipynb` prepara los textos, entrena y evalúa dentro del notebook. |
 | Preparación de operación | Los diez originales de `Datos/Datos2Flex/`. | `Preprocesamiento_operación.ipynb` genera `Datos/datos_operación.xlsx`, hojas `Eventos` y `Mensual`. |
 | Predicción de paros | `Datos/datos_operación.xlsx`. | `Predicción_paros_árbol.ipynb` construye características y etiquetas semanales, selecciona un árbol mediante validación y presenta sus resultados de prueba. |
 
 **Todos los Excel generados permanecen locales**, incluidos los de integración y operación. Mapeo y predicción preparan sus datos de modelado en memoria: no exportan CSV, copias de Excel ni modelos guardados. No es necesario copiar datos a las carpetas de los notebooks.
 
-`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, las bases generadas y la ruta auxiliar `Preprocesamiento/reportes/`. Ningún proceso necesita generar esa carpeta de reportes. Quitar un archivo de la versión actual no elimina sus copias históricas de Git.
+`.gitignore` excluye `Originales/`, `Datos/Datos2Flex/`, `Datos/Datos_Limpios.xlsx` y las bases generadas y la ruta auxiliar `Preprocesamiento/reportes/`. Ningún proceso necesita generar esa carpeta de reportes. Quitar un archivo de la versión actual no elimina sus copias históricas de Git.
 
 ## Cómo reproducir el trabajo
 
+La reproducción requiere el código, las dependencias y los archivos de entrada indicados. Sin los datos locales puede consultarse el código y las salidas guardadas, pero no volver a ejecutar el análisis completo. Mantener los nombres exactos y las rutas relativas de la estructura anterior; no usar rutas personales de otra computadora.
+
 ### 1. Preparar el entorno
 
-Clonar el repositorio con una cuenta autorizada y colocar los originales según la estructura anterior. No abrir y guardar de nuevo los originales para cambiar su formato: la preparación utiliza sus hojas y, en el archivo de tickets, la caché histórica disponible.
+Clonar el repositorio en la máquina local y colocar los archivos autorizados según la estructura anterior. Para el EDA se debe aportar `Datos_Limpios.xlsx`: los preprocesamientos actuales no generan ese archivo. Para mapeo basta con el original de tickets; para la predicción vigente se necesitan los diez originales mensuales y ejecutar el preprocesamiento de operación. No abrir y guardar de nuevo los originales para cambiar su formato: la preparación utiliza sus hojas y, en el archivo de tickets, la caché histórica disponible.
 
 Usar **Python 3.12** y VS Code con las extensiones Python y Jupyter, o un entorno Jupyter ya instalado. Desde la raíz de `flex_reto`:
 
@@ -137,7 +139,6 @@ Datos/Datos2Flex/ (diez originales)
 ```
 
 La comparación de nombres con `datos_preparados.xlsx` en el preprocesamiento de operación es opcional. Si ese archivo no existe, se omite sin impedir la preparación ni la predicción. No incorpora atributos de tickets al modelo.
-
 
 ### 3. Verificar y consultar los resultados
 
