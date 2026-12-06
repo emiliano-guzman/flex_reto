@@ -13,7 +13,7 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 
 **Este repositorio es privado y debe compartirse únicamente con personas autorizadas.** Los originales y las bases generadas se conservan localmente por privacidad y confidencialidad. Limpiar datos no elimina su carácter sensible; los notebooks con salidas y los entregables también requieren acceso restringido.
 
-La única base Excel versionada es **`Datos/Datos_Limpios.xlsx`**, referencia del primer EDA. Las demás bases se generan desde los originales y no aparecen al clonar el repositorio.
+**`Datos/Datos_Limpios.xlsx`**, entrada del primer EDA, se conserva solo localmente. Una persona autorizada debe obtenerla del equipo y colocarla en `Datos/`; no se incluye al clonar. Las demás bases también permanecen locales y se generan desde los originales.
 
 | Carpeta | Contenido |
 | --- | --- |
@@ -57,7 +57,7 @@ flex_reto/
 │   │   ├── Stop Machine By Line Mes Agosto.xlsx
 │   │   ├── Stop Machine By Line Mes Septiembre.xlsx
 │   │   └── Stop Machine By Line Mes Octubre.xlsx
-│   ├── Datos_Limpios.xlsx                    # Única base Excel versionada
+│   ├── Datos_Limpios.xlsx                    # Base del EDA, solo local
 │   ├── datos_preparados.xlsx                 # Integración local de paros y tickets
 │   └── datos_operación.xlsx                  # Base local para predicción de paros
 ├── Preprocesamiento/
@@ -123,7 +123,7 @@ Reiniciar el kernel y ejecutar todas las celdas en orden. Las rutas relativas de
 | --- | --- | --- |
 | **Predecir paros técnicos** | Primero [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb); después [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). | `Preprocesamiento/` para el primero; `Downtime/` para el segundo. |
 | **Mapear Q a AB** | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb); no necesita otro preprocesamiento. | Raíz del repositorio o `Mapeo/`. |
-| **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con la base manual incluida. | `EDA/`. |
+| **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con la base local proporcionada por el equipo. | `EDA/`. |
 | **Integrar los dos originales iniciales** | Ejecutar [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). | Raíz del repositorio o `Preprocesamiento/`. |
 
 Para predicción, el flujo completo es:

@@ -18,5 +18,7 @@ __pycache__/
 /Datos/Datos2Flex/
 /Datos/datos_operación.xlsx
 
-# Bases generadas localmente; Datos_Limpios.xlsx sí se versiona.
+# Bases de datos solo locales.
 /Datos/datos_preparados.xlsx
+
+/Datos/Datos_Limpios.xlsx
