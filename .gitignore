@@ -19,5 +19,4 @@ __pycache__/
 /Datos/datos_operación.xlsx
 
 # Bases generadas localmente; Datos_Limpios.xlsx sí se versiona.
-/Datos/datos_preprocesados.xlsx
 /Datos/datos_preparados.xlsx
