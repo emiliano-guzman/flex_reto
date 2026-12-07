@@ -1,4 +1,4 @@
-# Flex · TC3009C
+# Reto Flex | Clasificación de tickets y predicción de paros
 
 Proyecto de análisis de registros de mantenimiento de Flex. Incluye preparación reproducible de datos, análisis exploratorio (EDA) y dos ejercicios:
 
