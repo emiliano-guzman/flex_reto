@@ -23,7 +23,15 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
 | [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
 | [Downtime](Downtime/Predicción_paros_árbol.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
-| `Entregables/` | Reporte del mapeo. |
+| `Entregables/` | Presentación del reto, reporte final y reporte del mapeo. |
+
+## Entregables
+
+Los documentos de entrega se encuentran en `Entregables/`:
+
+- [Presentación del reto Flex](Entregables/Presentacio%CC%81n%20-%20Reto%20Flex.pdf).
+- [Reporte final del proyecto](Entregables/Reporte_final_Flex.pdf).
+- [Reporte del mapeo de Q a AB](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf).
 
 ## Datos originales
 
