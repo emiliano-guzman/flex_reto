@@ -196,7 +196,7 @@ La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medid
 
 ## Predicción de paros técnicos
 
-**Versión vigente:** [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). Es la única fuente de métricas y conclusiones de predicción en este README y la versión que debe utilizarse para el reporte final. `Downtime.ipynb` y `Predicción_fallas.ipynb` se conservan únicamente como versiones antiguas; sus resultados no forman parte del análisis final aquí documentado.
+**Versión vigente:** [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). Es la única fuente de métricas y conclusiones de predicción en este README y la versión que debe utilizarse para el reporte final.
 
 [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb) responde: **al inicio de una semana, ¿se registrará un nuevo paro técnico de esta máquina durante los siguientes siete días?** Se emite una predicción cada lunes a las 00:00 para máquinas sin un paro en curso y con cobertura evaluable.
 

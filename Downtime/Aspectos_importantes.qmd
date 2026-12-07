@@ -1,5 +1,5 @@
 ---
-title: "Aspectos importantes: evaluación de los ejercicios de Downtime"
+title: "Aspectos importantes: evaluación de la predicción de paros"
 lang: es
 format:
   html:
@@ -8,12 +8,9 @@ format:
 
 ## Para qué sirve este documento
 
-Esta explicación acompaña a [Downtime.ipynb](Downtime.ipynb) y [Predicción_fallas.ipynb](Predicción_fallas.ipynb). Reúne las decisiones de evaluación y sus límites para que cualquier integrante del equipo pueda interpretar los resultados. No ejecuta modelos ni genera datos adicionales.
+Esta explicación acompaña a [Predicción_paros_árbol.ipynb](Predicción_paros_árbol.ipynb). Reúne las decisiones de evaluación y sus límites. No ejecuta modelos ni genera datos adicionales.
 
-Los ejercicios responden preguntas diferentes:
-
-- **Downtime anterior:** estimar cuánto durará un paro cuando comienza. Lee `Datos/datos_preparados.xlsx`.
-- **Predicción de fallas:** anticipar si se registrará un nuevo paro técnico durante los siguientes siete días. Lee `Datos/datos_operación.xlsx`. No predice una fecha exacta ni confirma una falla física independiente del registro.
+El modelo anticipa si se registrará un nuevo paro técnico durante los siguientes siete días. Lee `Datos/datos_operación.xlsx`. No predice una fecha exacta ni confirma una falla física independiente del registro.
 
 ## Qué significa fuga de información
 
@@ -23,36 +20,24 @@ También puede ocurrir si se aprenden transformaciones con los datos de prueba, 
 
 ## Cómo se dividieron los datos
 
-**Ambos ejercicios separan por tiempo, no al azar.** Entrenamiento sirve para aprender; validación, para elegir la variante; prueba, para evaluar una vez fijada esa elección. Las fechas siguientes son las de los ejemplos que quedaron después de aplicar los controles.
+**La separación es por tiempo, no al azar.** Entrenamiento sirve para aprender; validación, para elegir la variante; prueba, para evaluar una vez fijada esa elección. Las fechas siguientes son las de los ejemplos que quedaron después de aplicar los controles.
 
 | Ejercicio | Conjunto | Período observado | Ejemplos |
 | --- | --- | --- | ---: |
-| Duración del paro | Entrenamiento | 2 enero 2025–28 febrero 2026 | 7,239 paros |
-| Duración del paro | Validación | 1 marzo–29 mayo 2026 | 1,409 paros |
-| Duración del paro | Prueba | 30 mayo–23 agosto 2026 | 1,518 paros |
 | Predicción semanal | Entrenamiento | 9 febrero–22 junio 2026 | 507 semanas-máquina |
 | Predicción semanal | Validación | 6 julio–24 agosto 2026 | 216 semanas-máquina |
 | Predicción semanal | Prueba | 7 septiembre–19 octubre 2026 | 187 semanas-máquina |
 
-La **sección 4 de Downtime.ipynb** explica sus cortes: aproximadamente 70%, 15% y 15% de los días con registros. No son porcentajes exactos de filas. Se aparta un evento que cruza un corte y cuya duración aún no se conocería.
 
-La **sección 6 de Predicción_fallas.ipynb** fija los cortes en el 1 de julio y el 1 de septiembre de 2026. Se apartan 74 ejemplos cuya respuesta todavía no estaría disponible en el corte correspondiente. Todas las máquinas de una fecha pertenecen al mismo período. Las exclusiones hacen que no todos los lunes aporten ejemplos.
+La **sección 6 de Predicción_paros_árbol.ipynb** fija los cortes en el 1 de julio y el 1 de septiembre de 2026. Se apartan 74 ejemplos cuya respuesta todavía no estaría disponible en el corte correspondiente. Todas las máquinas de una fecha pertenecen al mismo período. Las exclusiones hacen que no todos los lunes aporten ejemplos.
 
 ### Por qué se vuelve a ajustar antes de la prueba
 
-Después de elegir la variante con validación, se puede usar todo el pasado cuya respuesta ya se conoce antes de la prueba. En el ejercicio de duración son 8,648 paros. En el semanal hay 756 ejemplos disponibles; como ganó una regla fija, esta no necesita aprender nuevos parámetros, aunque ese pasado sí determina la referencia mayoritaria.
+Después de elegir el árbol con validación, se vuelve a entrenar con 756 ejemplos del pasado cuyas etiquetas ya estaban disponibles antes de septiembre. Se conserva la configuración elegida: profundidad máxima 4 y pesos equilibrados.
 
 Esto no incorpora la prueba al entrenamiento. Puede recuperar ejemplos apartados en un corte anterior cuya respuesta ya se conoce en el corte final. Los parámetros elegidos no se cambian por ver los resultados de prueba.
 
 ## Protecciones implementadas
-
-### En el ejercicio de duración
-
-- Se excluyen de las entradas el fin y la duración del paro, diagnósticos, motivos y notas de cierre, entre otros campos posteriores o inciertos.
-- La lista de categorías y el árbol se ajustan conjuntamente con entrenamiento mediante un `Pipeline`. Las categorías de prueba no se aprenden de antemano.
-- La mediana de referencia se calcula solo con el pasado usado para entrenar, no con toda la fuente.
-- Para aprender se exige que los paros hayan terminado antes del siguiente corte. Una duración todavía desconocida no entra como respuesta de entrenamiento.
-- Se elige la variante con validación, no con la tabla final de prueba.
 
 ### En la predicción semanal
 
@@ -61,19 +46,17 @@ Esto no incorpora la prueba al entrenamiento. Puede recuperar ejemplos apartados
 - No se usa `Uptime` de un evento como entrada, porque describe tiempo posterior y contiene inconsistencias. Tampoco se usan totales del mes corriente ni el identificador de máquina como predictor.
 - Se verifica que las etiquetas estuvieran disponibles antes del siguiente corte, incluyendo el cierre de los episodios utilizados para etiquetar.
 - Las predicciones son semanales, con ventanas objetivo sin superposición. Se unen continuaciones de un mismo paro para evitar contarlas como nuevos inicios.
-- Los árboles y las referencias se comparan con validación; el método elegido se mantiene al evaluar prueba.
+- Los seis árboles se comparan con validación; la configuración elegida se mantiene al evaluar prueba. Alertar siempre es una referencia de comparación y no sustituye al árbol.
 
 ## Reservas que no debemos ocultar
 
 ### No sabemos con certeza cuándo se capturaron todos los campos
 
-En el ejercicio anterior suponemos que celda, tipo de equipo, marca y modelo podían consultarse al iniciar el paro. El Excel no demuestra cuándo se registraron o actualizaron. Por eso también se compararon modelos de solo calendario.
-
-En el nuevo suponemos que las fechas y motivos de episodios cerrados estaban disponibles al cerrar esos episodios. No tenemos marcas de captura ni versiones históricas para comprobarlo. Si un dato se completó después, su fecha de evento no demuestra que ya se conociera al predecir.
+Suponemos que las fechas y motivos de episodios cerrados estaban disponibles al cerrar esos episodios. No tenemos marcas de captura ni versiones históricas para comprobarlo. Si un dato se completó después, su fecha de evento no demuestra que ya se conociera al predecir.
 
 ### La selección de casos se revisa retrospectivamente
 
-El nuevo notebook utiliza la calidad de meses completos para decidir qué ventanas pueden evaluarse, tanto en el pasado como en el período futuro de la etiqueta. Por ejemplo, un error de fechas registrado al final de un mes puede excluir una ventana situada antes de ese error. Esa información todavía no habría estado disponible al inicio de la ventana.
+El notebook utiliza la calidad de meses completos para decidir qué ventanas pueden evaluarse, tanto en el pasado como en el período futuro de la etiqueta. Por ejemplo, un error de fechas registrado al final de un mes puede excluir una ventana situada antes de ese error. Esa información todavía no habría estado disponible al inicio de la ventana.
 
 **Esto puede introducir sesgo de selección o anticipación en la población evaluada**, aunque las características no contengan directamente valores futuros. No equivale a pasar la respuesta como columna al modelo, pero impide afirmar que se simuló exactamente una operación en tiempo real. El resultado describe los casos aceptados después de revisar el registro completo.
 
@@ -87,11 +70,9 @@ Una semana negativa significa que no se registró un nuevo paro de la definició
 
 ## Cómo interpretar los resultados actuales
 
-En duración, el árbol tuvo un MAE de 48.45 minutos frente a 48.83 de la mediana. Es una diferencia pequeña y los paros largos se estiman mal; no demuestra una herramienta confiable de reparación.
+La prueba contiene 187 semanas-máquina: 177 con evento y diez sin evento. El árbol acertó 130 alertas, emitió cuatro falsas alarmas, omitió 47 semanas con evento y reconoció seis semanas sin evento. Obtuvo 72.7% de exactitud y 0.667 de exactitud balanceada. Alertar siempre obtuvo 94.7% y 0.500, respectivamente.
 
-En la predicción semanal, 177 de los 187 casos de prueba tuvieron un evento y solo diez no lo tuvieron. La regla elegida en validación acertó el 92.5%, pero emitió diez falsas alarmas, omitió cuatro semanas con evento y no reconoció ninguna semana negativa. Su exactitud balanceada fue 0.489. Alertar siempre obtuvo 94.7% de aciertos y 0.500 de exactitud balanceada.
-
-Por tanto, **el alto porcentaje de aciertos no prueba que se diferencien bien las semanas de riesgo**. La referencia elegida no mejoró alertar siempre en esta prueba. La implementación permite estudiar el problema y documentar sus límites; no demuestra que el objetivo operativo esté resuelto.
+El árbol mejora el reconocimiento equilibrado de las dos clases y reduce falsas alarmas, pero omite más eventos. Sin conocer el costo de ambos errores no puede afirmarse que ese intercambio sea conveniente para uso operativo. Hay pocos casos negativos y el período de prueba ya había sido examinado durante el desarrollo: no es una evaluación nueva e intacta.
 
 ## Qué se puede afirmar y qué falta comprobar
 
