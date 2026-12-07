@@ -23,7 +23,7 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 | [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
 | [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
 | [Downtime](Downtime/Predicción_paros_árbol.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
-| `Entregables/` | Presentación del reto, reporte final y reporte del mapeo. |
+| `Entregables/` | Presentación del reto y reporte final. |
 
 ## Entregables
 
@@ -31,7 +31,6 @@ Los documentos de entrega se encuentran en `Entregables/`:
 
 - [Presentación del reto Flex](Entregables/Presentacio%CC%81n%20-%20Reto%20Flex.pdf).
 - [Reporte final del proyecto](Entregables/Reporte_final_Flex.pdf).
-- [Reporte del mapeo de Q a AB](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf).
 
 ## Datos originales
 
@@ -193,7 +192,7 @@ Se utilizaron **3,793 ejemplos para entrenamiento y 949 para evaluación**:
 
 El ejercicio está implementado y evaluado. F1 combina qué tan correctas son las predicciones de una categoría y cuántos de sus ejemplos se recuperan; va de 0 a 1 y no equivale al porcentaje de aciertos. El desempeño varía entre categorías y las sugerencias requieren revisión humana. La evaluación es exploratoria y sus porcentajes no representan la confianza de cada respuesta.
 
-La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medidas con ejemplos. El [reporte del mapeo](Entregables/Reporte%20Mapeo%20columna%20Q%20a%20AB.pdf) presenta el procesamiento, el algoritmo y sus resultados. El notebook conserva las tablas de detalle y sugerencias en memoria, con instrucciones para consultarlas, sin exportar archivos adicionales. No sobrescribe AB ni utiliza automáticamente sus propias sugerencias como etiquetas verificadas.
+La [explicación del mapeo](Mapeo/explicación_mapeo.qmd) desarrolla estas medidas con ejemplos. El notebook conserva las tablas de detalle y sugerencias en memoria, con instrucciones para consultarlas, sin exportar archivos adicionales. No sobrescribe AB ni utiliza automáticamente sus propias sugerencias como etiquetas verificadas.
 
 ## Predicción de paros técnicos
 
