@@ -20,9 +20,9 @@ El código, las decisiones, las tablas, las gráficas y sus interpretaciones se 
 | `Originales/` | Los dos archivos iniciales, solo locales. |
 | `Datos/` | Base manual del EDA, originales mensuales locales y bases generadas localmente. |
 | `Preprocesamiento/` | Integración de los originales y preparación de los registros mensuales. |
-| [EDA](EDA/EDA_Flex.ipynb) | Primer análisis exploratorio. |
-| [Mapeo](Mapeo/Mapeo_Q_AB.ipynb) | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
-| [Downtime](Downtime/Predicción_paros_árbol.ipynb) | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
+| `EDA/` | Primer análisis exploratorio. |
+| `Mapeo/` | Preparación de textos, clasificación y evaluación del mapeo Q–AB. |
+| `Downtime/` | Construcción de semanas, predicción de paros técnicos y evaluación temporal. |
 | `Entregables/` | Presentación del reto y reporte final. |
 
 ## Entregables
@@ -132,7 +132,7 @@ Reiniciar el kernel y ejecutar todas las celdas en orden. Las rutas relativas de
 | --- | --- | --- |
 | **Predecir paros técnicos** | Primero [Preprocesamiento_operación.ipynb](Preprocesamiento/Preprocesamiento_operación.ipynb); después [Predicción_paros_árbol.ipynb](Downtime/Predicción_paros_árbol.ipynb). | `Preprocesamiento/` para el primero; `Downtime/` para el segundo. |
 | **Mapear Q a AB** | Ejecutar [Mapeo_Q_AB.ipynb](Mapeo/Mapeo_Q_AB.ipynb); no necesita otro preprocesamiento. | Raíz del repositorio o `Mapeo/`. |
-| **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb) con la base local proporcionada por el equipo. | `EDA/`. |
+| **Consultar el EDA inicial** | Ejecutar [EDA_Flex.ipynb](EDA/EDA_Flex.ipynb). | `EDA/`. |
 | **Integrar los dos originales iniciales** | Ejecutar [Preprocesamiento.ipynb](Preprocesamiento/Preprocesamiento.ipynb). | Raíz del repositorio o `Preprocesamiento/`. |
 
 Para predicción, el flujo completo es:
